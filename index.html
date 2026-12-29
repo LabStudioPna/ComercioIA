@@ -479,41 +479,149 @@
       </div>
     </section>
 
-    <!-- Final CTA -->
-    <section class="section section-ink">
-      <div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;">
-        <div style="max-width:600px;">
-          <h2 style="margin:0 0 10px;font-size:clamp(1.75rem,3vw,2.45rem);font-weight:800;letter-spacing:-0.03em;">
-            Probalo hoy con el mostrador de tu rubro
-          </h2>
-          <p style="margin:0;color:var(--text-on-ink-muted);font-size:1rem;">
-            Sin instalaciones, sin tarjeta y listo en 30 segundos. Desde USD 20/mes o USD 50 el trimestre completo.
-          </p>
-        </div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;">
-          <a href="app.html" class="btn btn-primary btn-lg">Entrar a ComercioIA gratis</a>
-          <a href="https://wa.me/5493425387578?text=Hola%20quiero%20probar%20ComercioIA%20en%20mi%20comercio" target="_blank" rel="noopener" class="btn btn-secondary btn-lg">Hablar por WhatsApp</a>
+    <!-- Contacto & Consulta Rápida -->
+    <section id="contacto" class="section section-ink" style="border-top:1px solid rgba(255,255,255,0.08);">
+      <style>
+        .cia-contact-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:start}
+        .cia-direct-list{display:grid;gap:10px;margin-top:22px}
+        .cia-direct-card{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.11);color:var(--text-on-ink);text-decoration:none;transition:border-color .2s,background .2s}
+        .cia-direct-card:hover{border-color:#0E7C5B;background:rgba(14,124,91,.14)}
+        .cia-direct-card small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-on-ink-muted)}
+        .cia-direct-card strong{font-size:15px}
+        .cia-form-box{background:#162620;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:28px}
+        .cia-form-box h3{margin:0 0 6px;font-size:1.25rem;color:#F7F5F0}
+        .cia-form-box p{margin:0 0 18px;font-size:.9rem;color:var(--text-on-ink-muted)}
+        .cia-field{margin-bottom:13px}
+        .cia-field label{display:block;font-size:12.5px;font-weight:600;color:#D6E2DC;margin-bottom:5px}
+        .cia-field input,.cia-field textarea{width:100%;padding:11px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(11,20,16,.75);color:#F7F5F0;font:inherit;font-size:14px}
+        .cia-field input:focus,.cia-field textarea:focus{outline:none;border-color:#2DD4BF}
+        .cia-field textarea{min-height:84px;resize:vertical}
+        .cia-status{margin-top:10px;font-size:13px;min-height:18px}
+        .cia-zocalo{background:#0B1410;border-top:1px solid rgba(255,255,255,.08);padding:54px 0 28px;color:var(--text-on-ink-muted);font-size:14px}
+        .cia-zocalo-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:28px;padding-bottom:32px;border-bottom:1px solid rgba(255,255,255,.08)}
+        .cia-zocalo h4{margin:0 0 12px;font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:#F7F5F0}
+        .cia-zocalo ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+        .cia-zocalo a{color:var(--text-on-ink-muted);text-decoration:none;transition:color .15s}
+        .cia-zocalo a:hover{color:#2DD4BF}
+        .cia-zocalo-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:20px;font-size:12.5px}
+        @media(max-width:860px){.cia-contact-grid,.cia-zocalo-grid{grid-template-columns:1fr}}
+      </style>
+      <div class="container">
+        <div class="cia-contact-grid">
+          <div>
+            <span style="display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#2DD4BF;margin-bottom:10px;">Arrancá hoy en tu local</span>
+            <h2 style="margin:0 0 12px;font-size:clamp(1.85rem,3.2vw,2.6rem);font-weight:800;letter-spacing:-0.03em;line-height:1.1;">
+              Probalo hoy con el mostrador de tu rubro
+            </h2>
+            <p style="margin:0 0 22px;color:var(--text-on-ink-muted);font-size:1rem;max-width:500px;">
+              Sin instalaciones, sin tarjeta y listo en 30 segundos. Cargá tus productos por Excel, foto OCR o uno por uno y atendé incluso sin internet.
+            </p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <a href="app.html" class="btn btn-primary btn-lg">Entrar a ComercioIA gratis →</a>
+              <a href="guia-completa.html" class="btn btn-secondary btn-lg">Ver guía paso a paso</a>
+            </div>
+            <div class="cia-direct-list">
+              <a class="cia-direct-card" href="https://wa.me/5493425387578?text=Hola%2C%20quiero%20probar%20ComercioIA%20en%20mi%20comercio" target="_blank" rel="noopener">
+                <div><small>WhatsApp directo</small><strong>+54 9 3425 387578</strong></div>
+                <span style="color:#2DD4BF;font-weight:700;font-size:13.5px;">Escribir →</span>
+              </a>
+              <a class="cia-direct-card" href="mailto:labstudio.pna@gmail.com?subject=Consulta%20ComercioIA">
+                <div><small>Correo electrónico</small><strong>labstudio.pna@gmail.com</strong></div>
+                <span style="color:#2DD4BF;font-weight:700;font-size:13.5px;">Enviar →</span>
+              </a>
+            </div>
+          </div>
+
+          <form class="cia-form-box" id="ciaContactForm" action="https://formspree.io/f/mkoldzba" method="POST">
+            <input type="hidden" name="_subject" value="Nueva consulta desde ComercioIA" />
+            <input type="hidden" name="producto" value="ComercioIA" />
+            <h3>Consultanos para tu comercio</h3>
+            <p>Contanos tu rubro y te ayudamos a importar tu lista de precios o activar tu prueba.</p>
+            <div class="cia-field">
+              <label for="ciaNombre">Nombre y comercio</label>
+              <input id="ciaNombre" name="name" type="text" required placeholder="Ej: Juan · Kiosco Centro" />
+            </div>
+            <div class="cia-field">
+              <label for="ciaContact">Email o WhatsApp</label>
+              <input id="ciaContact" name="contact" type="text" required placeholder="tu@mail.com o +54 9 ..." />
+            </div>
+            <div class="cia-field">
+              <label for="ciaMsg">¿En qué podemos ayudarte?</label>
+              <textarea id="ciaMsg" name="message" required placeholder="Contanos qué rubro tenés, cuántos productos manejás o si querés importar un Excel..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;" id="ciaSubmitBtn">Enviar consulta →</button>
+            <div class="cia-status" id="ciaFormStatus" role="status" aria-live="polite"></div>
+          </form>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="brand-lockup" style="color:var(--text-on-ink);">
-        <img src="icon.svg" alt="ComercioIA" />
-        <span>Comercio<em>IA</em></span>
+  <footer class="cia-zocalo">
+    <div class="container">
+      <div class="cia-zocalo-grid">
+        <div>
+          <div class="brand-lockup" style="color:#F7F5F0;margin-bottom:12px;">
+            <img src="icon.svg" alt="ComercioIA" />
+            <span>Comercio<em>IA</em></span>
+          </div>
+          <p style="margin:0;max-width:300px;line-height:1.6;">
+            Sistema POS PWA offline-first con IA de ventas, stock por foto OCR, promociones y catálogo WhatsApp para comercios de Argentina — por LABStudio.pna.
+          </p>
+        </div>
+        <div>
+          <h4>Producto</h4>
+          <ul>
+            <li><a href="app.html">Abrir Aplicación PWA</a></li>
+            <li><a href="#demo">Probar mostrador</a></li>
+            <li><a href="#funciones">Funciones clave</a></li>
+            <li><a href="#precios">Planes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Recursos</h4>
+          <ul>
+            <li><a href="guia-completa.html">Guía Completa</a></li>
+            <li><a href="terminos.html">Términos y Privacidad</a></li>
+            <li><a href="#" data-install-pwa>📲 Instalar como App</a></li>
+            <li><a href="llms.txt">Documentación IA</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contacto</h4>
+          <ul>
+            <li><a href="https://wa.me/5493425387578?text=Hola%2C%20consulto%20por%20ComercioIA" target="_blank" rel="noopener">WhatsApp +54 9 3425 387578</a></li>
+            <li><a href="mailto:labstudio.pna@gmail.com">labstudio.pna@gmail.com</a></li>
+            <li><a href="https://labstudiopna.github.io/" target="_blank" rel="noopener">LABStudio.pna</a></li>
+          </ul>
+        </div>
       </div>
-      <div>© 2026 ComercioIA · Sistema de gestión comercial con IA para PyMEs de Argentina.</div>
-      <div style="display:flex;gap:16px;flex-wrap:wrap;">
-        <a href="app.html">Aplicación PWA</a>
-        <a href="guia-completa.html">Guía completa</a>
-        <a href="#precios">Planes</a>
-        <a href="https://wa.me/5493425387578" target="_blank" rel="noopener">Soporte WhatsApp</a>
+      <div class="cia-zocalo-bottom">
+        <span>© 2026 ComercioIA · Todos los derechos reservados.</span>
+        <span>Desarrollado por <a href="https://labstudiopna.github.io/" target="_blank" rel="noopener" style="color:#2DD4BF;">LABStudio.pna</a> · Paraná, Entre Ríos, Argentina</span>
       </div>
     </div>
   </footer>
 
+  <script>
+    (function(){
+      const f = document.getElementById('ciaContactForm');
+      if (!f) return;
+      const st = document.getElementById('ciaFormStatus');
+      const btn = document.getElementById('ciaSubmitBtn');
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        btn.disabled = true; st.style.color = '#94A3B8'; st.textContent = 'Enviando consulta...';
+        try {
+          const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
+          if (r.ok) { st.style.color = '#2DD4BF'; st.textContent = '✓ ¡Recibido! Te respondemos a la brevedad.'; f.reset(); }
+          else throw new Error();
+        } catch {
+          st.style.color = '#FB923C'; st.textContent = 'No se pudo enviar. Escribinos directo por WhatsApp o a labstudio.pna@gmail.com.';
+        } finally { btn.disabled = false; }
+      });
+    })();
+  </script>
   <script src="store-presets.js"></script>
   <script src="promo-engine.js"></script>
   <script src="landing.js"></script>
