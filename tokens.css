@@ -1,0 +1,359 @@
+/* ==========================================================================
+   ComercioIA — Standalone Retail Editorial Design System
+   Warm Alabaster · Deep Forest Ink · Retail Emerald · Promo Terracotta
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg-canvas: #F6F4EF;
+  --bg-subtle: #EDEAE2;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FDFCF9;
+  --bg-ink: #111D18;
+  --bg-ink-soft: #1B2C25;
+
+  /* Text */
+  --text-primary: #111D18;
+  --text-secondary: #4B5B53;
+  --text-muted: #76857D;
+  --text-on-ink: #F6F4EF;
+  --text-on-ink-muted: #A9BBB2;
+
+  /* Brand & Semantic Accents */
+  --accent-emerald: #0E7C5B;
+  --accent-emerald-hover: #0A6348;
+  --accent-emerald-soft: #E5F4EE;
+  --accent-emerald-ink: #084D38;
+
+  --accent-promo: #D95D39;
+  --accent-promo-hover: #BD4B2A;
+  --accent-promo-soft: #FDECE6;
+  --accent-promo-ink: #8E2F14;
+
+  --accent-amber: #C4820E;
+  --accent-amber-soft: #FDF4E1;
+  --accent-amber-ink: #7A4E04;
+
+  --accent-danger: #C53030;
+  --accent-danger-soft: #FDECEC;
+
+  /* Borders & Hairlines */
+  --border-subtle: rgba(17, 29, 24, 0.08);
+  --border-default: rgba(17, 29, 24, 0.13);
+  --border-strong: rgba(17, 29, 24, 0.22);
+
+  /* Shadows — Tactile layered elevation */
+  --shadow-xs: 0 1px 2px rgba(17, 29, 24, 0.04);
+  --shadow-sm: 0 2px 8px rgba(17, 29, 24, 0.05), 0 1px 2px rgba(17, 29, 24, 0.04);
+  --shadow-md: 0 10px 30px rgba(17, 29, 24, 0.07), 0 2px 6px rgba(17, 29, 24, 0.04);
+  --shadow-lg: 0 24px 56px rgba(17, 29, 24, 0.11), 0 4px 12px rgba(17, 29, 24, 0.05);
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+
+  /* Spacing scale (8pt rhythm) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-20: 80px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-mid: 260ms;
+}
+
+/* Modo Mostrador / Hora Pico (High-Contrast Dark Counter Mode inside PWA) */
+[data-theme="counter"] {
+  --bg-canvas: #0E1512;
+  --bg-subtle: #16221D;
+  --bg-surface: #1A2822;
+  --bg-elevated: #21322B;
+  --bg-ink: #F6F4EF;
+  --bg-ink-soft: #E5E1D6;
+
+  --text-primary: #F6F4EF;
+  --text-secondary: #B9C9C0;
+  --text-muted: #84998F;
+  --text-on-ink: #0E1512;
+  --text-on-ink-muted: #455950;
+
+  --accent-emerald: #26B386;
+  --accent-emerald-hover: #1E9972;
+  --accent-emerald-soft: rgba(38, 179, 134, 0.16);
+  --accent-emerald-ink: #7AE5C2;
+
+  --accent-promo: #F0734D;
+  --accent-promo-hover: #E06038;
+  --accent-promo-soft: rgba(240, 115, 77, 0.18);
+  --accent-promo-ink: #FFB199;
+
+  --accent-amber: #E9A825;
+  --accent-amber-soft: rgba(233, 168, 37, 0.16);
+  --accent-amber-ink: #FAD57E;
+
+  --accent-danger: #F26464;
+  --accent-danger-soft: rgba(242, 100, 100, 0.16);
+
+  --border-subtle: rgba(246, 244, 239, 0.08);
+  --border-default: rgba(246, 244, 239, 0.14);
+  --border-strong: rgba(246, 244, 239, 0.25);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* Base Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reusable Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  transition: background var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--accent-emerald);
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(14, 124, 91, 0.24);
+}
+
+.btn-primary:hover {
+  background: var(--accent-emerald-hover);
+  box-shadow: 0 6px 18px rgba(14, 124, 91, 0.28);
+}
+
+.btn-ink {
+  background: var(--bg-ink);
+  color: var(--text-on-ink);
+}
+
+.btn-ink:hover {
+  background: var(--bg-ink-soft);
+}
+
+.btn-promo {
+  background: var(--accent-promo);
+  color: #FFFFFF;
+}
+
+.btn-promo:hover {
+  background: var(--accent-promo-hover);
+}
+
+.btn-secondary {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-secondary:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.btn-sm {
+  padding: 7px 13px;
+  font-size: 0.84rem;
+  border-radius: 8px;
+}
+
+.btn-lg {
+  padding: 14px 26px;
+  font-size: 1rem;
+  border-radius: 12px;
+}
+
+/* Badges */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tag-emerald {
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald-ink);
+}
+
+.tag-promo {
+  background: var(--accent-promo-soft);
+  color: var(--accent-promo-ink);
+}
+
+.tag-amber {
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber-ink);
+}
+
+.tag-danger {
+  background: var(--accent-danger-soft);
+  color: var(--accent-danger);
+}
+
+.tag-neutral {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+/* Inputs */
+.input, .select, .textarea {
+  width: 100%;
+  padding: 10px 13px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+.input:focus, .select:focus, .textarea:focus {
+  outline: none;
+  border-color: var(--accent-emerald);
+  box-shadow: 0 0 0 3px var(--accent-emerald-soft);
+}
+
+/* Brand Mark */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+}
+
+.brand-lockup img {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.brand-lockup span em {
+  font-style: normal;
+  color: var(--accent-emerald);
+}
+
+/* Scrollbar polish */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(17, 29, 24, 0.16);
+  border-radius: 99px;
+}
+[data-theme="counter"] ::-webkit-scrollbar-thumb {
+  background: rgba(246, 244, 239, 0.18);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}

@@ -1,0 +1,17 @@
+# ComercioIA
+
+ComercioIA es una plataforma SaaS PWA offline-first con Inteligencia Artificial para comercios minoristas de Argentina (almacenes, kioscos, indumentaria, dietéticas, ferreterías, bazares y pet shops).
+
+## Funcionalidades clave
+- Mostrador POS offline-first con código de barras (USB/cámara), balanza por peso, variantes (talle/color), billetes argentinos para vuelto, QR Mercado Pago, ticket térmico 80mm y comprobante WhatsApp.
+- Stock y OCR IA de facturas de proveedores: detecta aumentos ocultos del mayorista, actualiza stock y recalcula precios protegiendo el margen.
+- Motor de promociones automáticas (2x1, 3x2, 2da unidad al %, combos, volumen, franja horaria, medio de pago, cupones) con Guardián de Margen, Radar IA Anti-Clavo / Anti-Vencimiento y generador de flyers PNG 1080x1350.
+- Caja del turno con arqueo ciego, gastos y cuentas corrientes (fiados) con recordatorio por WhatsApp.
+- Copiloto IA conectado a las ventas, rentabilidad y alertas operativas del comercio.
+- Catálogo Express online sin comisiones por venta y Club de Fidelización por DNI.
+
+## Planes y Precios
+- Plan Mensual: USD 20/mes (1 local, todo incluido, 5 días gratis sin tarjeta).
+- Pack Trimestral: USD 50 cada 3 meses (USD 16,67/mes, hasta 3 cajas/usuarios).
+- Plan Multi-Sucursal: USD 39/mes (hasta 3 sucursales conectadas).
+- Pago en pesos argentinos (ARS) al dólar oficial vía Mercado Pago.

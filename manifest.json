@@ -1,0 +1,19 @@
+{
+  "name": "ComercioIA — Punto de Venta, Stock y Promociones con IA",
+  "short_name": "ComercioIA",
+  "description": "Sistema POS PWA offline-first con Inteligencia Artificial para comercios minoristas de Argentina.",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F4EF",
+  "theme_color": "#111D18",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ComercioIA — Ventas, Stock y Promociones con IA para Comercios de Argentina</title>
+  <meta name="description" content="Sistema POS PWA offline-first con Inteligencia Artificial para comercios: caja rápida, stock por foto con OCR, motor de promociones con Guardián de Margen, fiados y catálogo WhatsApp. Desde USD 20/mes o USD 50 trimestral." />
+  <meta name="theme-color" content="#111D18" />
+  <meta property="og:title" content="ComercioIA — El sistema de ventas, stock y promociones que cuida tu margen" />
+  <meta property="og:description" content="Vendé incluso sin internet, cargá facturas mayoristas por foto y activá promos 2x1, 3x2 y combos sin perder plata. 5 días gratis sin tarjeta." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="landing.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ComercioIA",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web, Android, iOS, Windows, macOS",
+    "description": "Sistema SaaS PWA offline-first de punto de venta, control de stock con OCR de facturas, motor de promociones con Guardián de Margen y Copiloto IA para comercios minoristas de Argentina.",
+    "offers": [
+      { "@type": "Offer", "name": "Plan Mensual", "price": "20", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Pack Trimestral", "price": "50", "priceCurrency": "USD" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand-lockup">
+        <img src="icon.svg" alt="ComercioIA" />
+        <span>Comercio<em>IA</em></span>
+      </a>
+
+      <nav class="header-nav" aria-label="Navegación principal">
+        <a href="#demo">Probar caja en vivo</a>
+        <a href="#funciones">Funciones</a>
+        <a href="#promociones">Promociones IA</a>
+        <a href="#rubros">Rubros</a>
+        <a href="#precios">Precios</a>
+        <a href="#faq">Preguntas</a>
+      </nav>
+
+      <div class="header-cta">
+        <a href="app.html" class="btn btn-primary btn-sm">Abrir app gratis</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-kicker">Punto de venta · Stock OCR · Promociones con IA</div>
+          <h1>Vendé más rápido. <em>Cuidá tu margen</em> en cada ticket.</h1>
+          <p class="hero-lead">
+            ComercioIA convierte tu computadora, tablet o celular en una caja ultrarrápida que funciona incluso sin internet, carga facturas mayoristas con una foto y arma promociones automáticas sin que pierdas plata.
+          </p>
+          <div class="hero-actions">
+            <a href="app.html" class="btn btn-primary btn-lg">Probar 5 días gratis (sin tarjeta)</a>
+            <a href="#demo" class="btn btn-secondary btn-lg">Testear promociones abajo</a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="hero-metric">
+              <strong>USD 20/mes</strong>
+              <span>o USD 50 trimestral (sin extras)</span>
+            </div>
+            <div class="hero-metric">
+              <strong>100% Offline</strong>
+              <span>Se corta internet y seguís cobrando</span>
+            </div>
+            <div class="hero-metric">
+              <strong>0 API Keys</strong>
+              <span>IA integrada lista desde el minuto 1</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-photo-frame">
+            <img src="hero-store.jpg" alt="Mostrador moderno de comercio minorista utilizando ComercioIA" />
+          </div>
+          <div class="hero-receipt-float" aria-label="Ejemplo de ticket inteligente">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="font-size:0.84rem;">Ticket #1048 · Mostrador</strong>
+              <span class="tag tag-emerald">Margen 34,8%</span>
+            </div>
+            <div class="receipt-line"><span>1× Fernet Clásico 750 ml</span><span class="mono">$13.500</span></div>
+            <div class="receipt-line"><span>1× Gaseosa Cola 2,25 L</span><span class="mono">$4.200</span></div>
+            <div class="receipt-line"><span>1× Hielo 4 kg</span><span class="mono">$2.400</span></div>
+            <div class="receipt-promo">
+              <span>✓ Combo Previa automático</span>
+              <span class="mono">−$2.200</span>
+            </div>
+            <div class="receipt-total">
+              <span>TOTAL COBRADO</span>
+              <span class="mono" style="font-size:1.15rem;color:var(--accent-emerald);">$17.900</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Mini-POS & Promotions Sandbox -->
+    <section id="demo" class="section section-surface">
+      <div class="container">
+        <div class="section-intro">
+          <div class="section-eyebrow">Probalo en 10 segundos</div>
+          <h2>Tocá productos y mirá el <em>motor de promociones</em> trabajar solo</h2>
+          <p>El cajero no memoriza descuentos ni hace cuentas a mano. Probá sumar 3 Gaseosas (3x2), armar el Combo Previa o elegir pago en Efectivo (-10%).</p>
+        </div>
+
+        <div class="sandbox-wrap">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+              <strong style="font-size:0.9rem;">Mostrador interactivo de ejemplo</strong>
+              <button type="button" id="sbClearBtn" class="btn btn-ghost btn-sm">Vaciar carrito</button>
+            </div>
+            <div id="sbProducts" class="sandbox-items"></div>
+          </div>
+
+          <div class="sandbox-ticket">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border-subtle);margin-bottom:10px;">
+                <strong>Ticket en vivo</strong>
+                <div style="display:flex;gap:5px;">
+                  <button type="button" class="btn btn-sm btn-ink sb-pay" data-pay="efectivo">Efectivo (-10%)</button>
+                  <button type="button" class="btn btn-sm btn-secondary sb-pay" data-pay="qr_mp">QR MP</button>
+                </div>
+              </div>
+              <div id="sbCartList" style="display:flex;flex-direction:column;gap:6px;min-height:110px;"></div>
+              <div id="sbUpsell" style="margin-top:8px;"></div>
+              <div id="sbPromos" style="margin-top:8px;"></div>
+            </div>
+
+            <div style="padding-top:12px;border-top:1px solid var(--border-default);">
+              <div style="display:flex;justify-content:space-between;font-size:0.86rem;color:var(--text-secondary);">
+                <span>Subtotal</span><span id="sbSubtotal" class="mono">$0</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.86rem;color:var(--accent-emerald);font-weight:700;margin-top:4px;">
+                <span>Ahorro promociones</span><span id="sbDiscount" class="mono">-$0</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 12px;">
+                <strong style="font-size:0.95rem;">TOTAL</strong>
+                <strong id="sbTotal" class="mono" style="font-size:1.55rem;color:var(--accent-emerald);">$0</strong>
+              </div>
+              <a href="app.html" class="btn btn-primary" style="width:100%;">Abrir la aplicación completa con los 6 módulos →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Pillars -->
+    <section id="funciones" class="section">
+      <div class="container">
+        <div class="section-intro">
+          <div class="section-eyebrow">Diseñado para el comercio real</div>
+          <h2>Todo lo que hoy te hace perder horas, resuelto en <em>6 pantallas limpias</em></h2>
+          <p>Sin menús eternos de software contable de los 2000. Pensado para atender rápido la fila y tomar mejores decisiones de compra.</p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-card">
+            <span class="pillar-num">01 / MOSTRADOR Y CAJA</span>
+            <h3>Cobrá en 3 toques, con o sin internet</h3>
+            <p>Usá lector USB, cámara del celular o pantalla táctil. Billetes argentinos a la vista para calcular el vuelto al instante y soporte de venta por peso.</p>
+            <ul class="pillar-list">
+              <li>Venta offline automática con sincronización</li>
+              <li>QR Mercado Pago, efectivo, tarjeta y fiados</li>
+              <li>Ticket térmico 80mm o comprobante WhatsApp</li>
+              <li>Arqueo ciego de caja para evitar faltantes</li>
+            </ul>
+          </article>
+
+          <article class="pillar-card">
+            <span class="pillar-num">02 / STOCK E INFLACIÓN</span>
+            <h3>Foto a la factura del mayorista y stock al día</h3>
+            <p>Dejá de tipear remitos a la noche. La IA lee cada renglón, suma el stock, te alerta qué proveedor aumentó de callado y recalcula tus precios.</p>
+            <ul class="pillar-list">
+              <li>OCR IA de facturas y remitos en segundos</li>
+              <li>Alerta de subas ocultas de proveedores (+%)</li>
+              <li>Actualización masiva de listas por rubro</li>
+              <li>Pedido de reposición listo para WhatsApp</li>
+            </ul>
+          </article>
+
+          <article class="pillar-card">
+            <span class="pillar-num">03 / VENTAS Y FIDELIZACIÓN</span>
+            <h3>Promos inteligentes y catálogo sin comisión</h3>
+            <p>La IA detecta mercadería clavada o próxima a vencer, te sugiere la promo rentable y arma la imagen lista para subir a Estados de WhatsApp.</p>
+            <ul class="pillar-list">
+              <li>Radar Anti-Clavo y Anti-Vencimiento</li>
+              <li>Flyers PNG 1080×1350 generados en 1 clic</li>
+              <li>Catálogo Express sincronizado (0% comisión)</li>
+              <li>Club de puntos por DNI y reactivación WA</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Promotions + Live Margin Guardian Showcase (Dark Forest Editorial Section) -->
+    <section id="promociones" class="section section-ink">
+      <div class="container guardian-showcase">
+        <div>
+          <div class="section-eyebrow">Exclusivo de ComercioIA</div>
+          <h2 style="margin:0 0 14px;font-size:clamp(1.85rem,3.1vw,2.6rem);font-weight:800;letter-spacing:-0.03em;line-height:1.1;">
+            El Guardián de Margen que te evita <em>perder plata</em> con un 2x1
+          </h2>
+          <p style="margin:0 0 22px;color:var(--text-on-ink-muted);line-height:1.65;">
+            Muchos comercios lanzan un 2x1 o 30% OFF sin sumar la comisión del medio de pago ni el costo de reposición, y terminan poniendo plata de su bolsillo. Antes de activar cualquier oferta, ComercioIA audita tu ganancia neta real.
+          </p>
+          <a href="app.html#promos" class="btn btn-primary btn-lg">Probar el motor de promos completo</a>
+        </div>
+
+        <div class="guardian-panel">
+          <div style="font-weight:800;font-size:1rem;margin-bottom:14px;">Simulador en vivo · Guardián de Margen</div>
+
+          <label><span>Costo del producto</span><strong id="mgCostVal" class="mono">$4.000</strong></label>
+          <input id="mgCost" type="range" min="1000" max="20000" step="200" value="4000" />
+
+          <label><span>Precio de venta al público</span><strong id="mgPriceVal" class="mono">$6.400</strong></label>
+          <input id="mgPrice" type="range" min="1500" max="30000" step="200" value="6400" />
+
+          <label><span>Descuento de la promoción</span><strong id="mgDiscVal" class="mono">25%</strong></label>
+          <input id="mgDisc" type="range" min="5" max="60" step="1" value="25" />
+
+          <div id="mgVerdict" class="guardian-verdict safe"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Rubro Section -->
+    <section id="rubros" class="section">
+      <div class="container">
+        <div class="section-intro">
+          <div class="section-eyebrow">Adaptable a tu mostrador</div>
+          <h2>Elegí tu rubro y probá la app <em>ya configurada</em></h2>
+          <p>ComercioIA se adapta automáticamente a venta por unidad, por peso con balanza, por talle/color o por lotes con vencimiento.</p>
+        </div>
+
+        <div class="rubros-grid">
+          <a href="app.html?rubro=almacen" class="rubro-card">
+            <div>
+              <span class="tag tag-emerald" style="margin-bottom:10px;">Unidad + Balanza</span>
+              <h3>Almacén &amp; Kiosco</h3>
+              <p>Código de barras ultrarrápido, 3x2 en bebidas, combos previa, vencimientos lácteos y libreta de fiados.</p>
+            </div>
+            <span class="rubro-link">Probar demo Almacén →</span>
+          </a>
+
+          <a href="app.html?rubro=indumentaria" class="rubro-card">
+            <div>
+              <span class="tag tag-promo" style="margin-bottom:10px;">Talles y Colores</span>
+              <h3>Indumentaria &amp; Calzado</h3>
+              <p>Variantes por talle, 2da prenda al 50%, looks combinados, señas y liquidación Anti-Clavo fuera de temporada.</p>
+            </div>
+            <span class="rubro-link">Probar demo Showroom →</span>
+          </a>
+
+          <a href="app.html?rubro=dietetica" class="rubro-card">
+            <div>
+              <span class="tag tag-amber" style="margin-bottom:10px;">Fraccionado kg</span>
+              <h3>Dietética &amp; Fiambrería</h3>
+              <p>Venta suelta por gramos/kg, alertas de vencimientos cortos, descuentos por volumen y catálogo barrial.</p>
+            </div>
+            <span class="rubro-link">Probar demo Dietética →</span>
+          </a>
+
+          <a href="app.html?rubro=ferreteria" class="rubro-card">
+            <div>
+              <span class="tag tag-neutral" style="margin-bottom:10px;">Kits + Cuenta Cte.</span>
+              <h3>Ferretería &amp; Bazar</h3>
+              <p>Kits de obra, actualización rápida de listas por proveedor, cuentas corrientes para contratistas y stock crítico.</p>
+            </div>
+            <span class="rubro-link">Probar demo Ferretería →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accessible Pricing -->
+    <section id="precios" class="section section-surface">
+      <div class="container">
+        <div class="section-intro">
+          <div class="section-eyebrow">Precios claros, pensados para PyMEs</div>
+          <h2>La tecnología de una cadena, a un valor que <em>se paga solo</em></h2>
+          <p>Empezá con 5 días gratis sin cargar tarjeta. Abonás en pesos argentinos por Mercado Pago al dólar oficial, sin cobro por factura ni módulos ocultos.</p>
+        </div>
+
+        <div class="pricing-controls" role="group" aria-label="Moneda de visualización">
+          <button type="button" class="currency-btn active" data-curr="USD">Precios en USD</button>
+          <button type="button" class="currency-btn" data-curr="ARS">Estimado en ARS (Oficial)</button>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Monthly USD 20 -->
+          <div class="price-card">
+            <div>
+              <span class="tag tag-neutral">Flexible mes a mes</span>
+              <h3 style="margin:12px 0 0;font-size:1.25rem;font-weight:800;">Plan Mensual</h3>
+              <div class="price-amount" data-usd="20">USD 20</div>
+              <div class="price-sub">por mes · 1 local · cancelás cuando quieras</div>
+
+              <ul class="price-features" style="margin-top:20px;">
+                <li>Caja POS offline ilimitada (PC, tablet o celular)</li>
+                <li>Stock ilimitado + código de barras y balanza</li>
+                <li>Motor de Promociones completo + Guardián de Margen</li>
+                <li>Escaneo OCR IA de facturas de proveedores</li>
+                <li>Cuentas corrientes (fiados) + arqueo ciego</li>
+                <li>Copiloto IA de rentabilidad y alertas</li>
+                <li>Catálogo Express WhatsApp sin comisiones</li>
+              </ul>
+            </div>
+            <a href="app.html" class="btn btn-secondary btn-lg" style="width:100%;">Empezar 5 días gratis</a>
+          </div>
+
+          <!-- Quarterly USD 50 (Featured) -->
+          <div class="price-card featured">
+            <div>
+              <span class="tag tag-promo">Más elegido · Ahorrás USD 10</span>
+              <h3 style="margin:12px 0 0;font-size:1.25rem;font-weight:800;">Pack Trimestral</h3>
+              <div class="price-amount" data-usd="50">USD 50</div>
+              <div class="price-sub">cada 3 meses (<strong style="color:#7AE5C2;" data-usd-monthly="16.67">USD 16,67/mes</strong>) · precio congelado</div>
+
+              <ul class="price-features" style="margin-top:20px;">
+                <li>Todo lo incluido en el Plan Mensual</li>
+                <li>Hasta 3 cajas / usuarios simultáneos en el local</li>
+                <li>Radar IA Anti-Clavo y Anti-Vencimiento ilimitado</li>
+                <li>Estudio de Flyers PNG 1080×1350 para WhatsApp/IG</li>
+                <li>Club de puntos por DNI y reactivación automática</li>
+                <li>Exportación CSV / Libro IVA en 1 clic</li>
+                <li>Soporte directo prioritario por WhatsApp</li>
+              </ul>
+            </div>
+            <a href="app.html" class="btn btn-primary btn-lg" style="width:100%;">Activar Pack Trimestral (5 días gratis)</a>
+          </div>
+
+          <!-- Multi-Branch USD 39 -->
+          <div class="price-card">
+            <div>
+              <span class="tag tag-emerald">Para negocios en expansión</span>
+              <h3 style="margin:12px 0 0;font-size:1.25rem;font-weight:800;">Plan Multi-Sucursal</h3>
+              <div class="price-amount" data-usd="39">USD 39</div>
+              <div class="price-sub">por mes · hasta 3 sucursales conectadas</div>
+
+              <ul class="price-features" style="margin-top:20px;">
+                <li>Todo lo incluido en el Pack Trimestral</li>
+                <li>Stock, listas de precios y promos centralizadas</li>
+                <li>Traslados de mercadería entre sucursales</li>
+                <li>Comparativa de rentabilidad por local y turno</li>
+                <li>Permisos avanzados por cajero y encargado</li>
+                <li>Acompañamiento inicial para importar tu catálogo</li>
+              </ul>
+            </div>
+            <a href="app.html" class="btn btn-ink btn-lg" style="width:100%;">Probar Multi-Sucursal gratis</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honest Comparison -->
+    <section class="section">
+      <div class="container">
+        <div class="section-intro">
+          <div class="section-eyebrow">Comparativa directa</div>
+          <h2>Por qué cambiar tu planilla o POS tradicional</h2>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Capacidad clave</th>
+                <th class="hl">ComercioIA (USD 20/mes)</th>
+                <th>POS tradicional AR</th>
+                <th>Planilla Excel / Cuaderno</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Funciona sin internet y desde el celular</td>
+                <td class="hl">✓ PWA offline-first inmediata</td>
+                <td>Requiere PC Windows o abono extra</td>
+                <td>No sincroniza en mostrador</td>
+              </tr>
+              <tr>
+                <td>Carga de facturas de proveedor por foto (OCR IA)</td>
+                <td class="hl">✓ Incluido + alerta de aumentos</td>
+                <td>Carga manual renglón por renglón</td>
+                <td>Carga manual propensa a errores</td>
+              </tr>
+              <tr>
+                <td>Promociones automáticas + Guardián de Margen</td>
+                <td class="hl">✓ 2x1, 3x2, combos + auditoría IA</td>
+                <td>Módulo pago aparte sin auditoría</td>
+                <td>El cajero calcula de memoria</td>
+              </tr>
+              <tr>
+                <td>Radar Anti-Clavo / Vencimientos + Flyer WhatsApp</td>
+                <td class="hl">✓ Automático en 1 clic</td>
+                <td>No disponible</td>
+                <td>No disponible</td>
+              </tr>
+              <tr>
+                <td>Catálogo online sin comisiones por venta</td>
+                <td class="hl">✓ Incluido (0% comisión)</td>
+                <td>Plan superior o integración paga</td>
+                <td>No disponible</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section section-surface">
+      <div class="container">
+        <div class="section-intro">
+          <div class="section-eyebrow">Preguntas frecuentes</div>
+          <h2>Respuestas claras antes de empezar</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button type="button" class="faq-q">¿Qué pasa si se corta internet en el local?<span>+</span></button>
+            <div class="faq-a">Nada se detiene. ComercioIA es una PWA offline-first: guardás ventas, aplicás promociones, descontás stock e imprimís tickets sin conexión. Cuando vuelve internet, todo se respalda automáticamente.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">¿Necesito comprar hardware especial o una PC cara?<span>+</span></button>
+            <div class="faq-a">No. Funciona en cualquier computadora, notebook, tablet o celular que ya tengas. Además es compatible con lectores de código de barras USB/Bluetooth, impresoras térmicas de 58mm/80mm y códigos de balanza por peso.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">¿Cómo se paga el abono de USD 20 mensuales o USD 50 trimestrales?<span>+</span></button>
+            <div class="faq-a">Primero probás 5 días gratis sin cargar tarjeta. Si decidís seguir, abonás en pesos argentinos vía Mercado Pago convertido al dólar oficial del día. Sin costos por factura emitida ni sorpresas.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">¿Sirve si ya tengo mi catálogo cargado en Excel?<span>+</span></button>
+            <div class="faq-a">Sí. Podés subir productos uno a uno, escanear tus facturas de compra con el OCR IA para armar el catálogo automáticamente, o importar tu planilla actual en minutos.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">¿Tengo que contratar API keys de inteligencia artificial aparte?<span>+</span></button>
+            <div class="faq-a">No. Toda la inteligencia artificial (OCR de facturas, Guardián de Margen, Radar Anti-Clavo y Copiloto) ya viene incluida en tu abono sin configuraciones técnicas.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="section section-ink">
+      <div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;">
+        <div style="max-width:600px;">
+          <h2 style="margin:0 0 10px;font-size:clamp(1.75rem,3vw,2.45rem);font-weight:800;letter-spacing:-0.03em;">
+            Probalo hoy con el mostrador de tu rubro
+          </h2>
+          <p style="margin:0;color:var(--text-on-ink-muted);font-size:1rem;">
+            Sin instalaciones, sin tarjeta y listo en 30 segundos. Desde USD 20/mes o USD 50 el trimestre completo.
+          </p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="app.html" class="btn btn-primary btn-lg">Entrar a ComercioIA gratis</a>
+          <a href="https://wa.me/5493425387578?text=Hola%20quiero%20probar%20ComercioIA%20en%20mi%20comercio" target="_blank" rel="noopener" class="btn btn-secondary btn-lg">Hablar por WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand-lockup" style="color:var(--text-on-ink);">
+        <img src="icon.svg" alt="ComercioIA" />
+        <span>Comercio<em>IA</em></span>
+      </div>
+      <div>© 2026 ComercioIA · Sistema de gestión comercial con IA para PyMEs de Argentina.</div>
+      <div style="display:flex;gap:16px;">
+        <a href="app.html">Aplicación PWA</a>
+        <a href="#precios">Planes</a>
+        <a href="https://wa.me/5493425387578" target="_blank" rel="noopener">Soporte WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="store-presets.js"></script>
+  <script src="promo-engine.js"></script>
+  <script src="landing.js"></script>
+</body>
+</html>

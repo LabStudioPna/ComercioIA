@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ComercioIA — Punto de Venta, Stock y Promociones con IA</title>
+  <meta name="description" content="Aplicación PWA offline-first para comercios: caja ultrarrápida, stock por foto con OCR IA, motor de promociones con Guardián de Margen, fiados y Copiloto IA." />
+  <meta name="theme-color" content="#111D18" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="app-topbar">
+      <div class="topbar-left">
+        <a href="index.html" class="brand-lockup" title="Volver al inicio de ComercioIA">
+          <img src="icon.svg" alt="ComercioIA" />
+          <span>Comercio<em>IA</em></span>
+        </a>
+        <div class="store-pill" title="Cambiá de rubro para probar la app adaptada">
+          <span style="font-size:0.75rem;color:var(--text-muted);font-weight:700;" class="hide-mobile">Rubro:</span>
+          <select id="presetSelect" aria-label="Selector de rubro comercial">
+            <option value="almacen">Almacén &amp; Kiosco</option>
+            <option value="indumentaria">Indumentaria &amp; Calzado</option>
+            <option value="dietetica">Dietética &amp; Fiambrería</option>
+            <option value="ferreteria">Ferretería &amp; Bazar</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="onlineStatus" class="status-dot">Offline-Ready</span>
+        <button type="button" id="toggleCounterMode" class="btn btn-secondary btn-sm" title="Activa contraste alto para hora pico o local 24hs">
+          Modo Mostrador
+        </button>
+        <button type="button" id="resetDemoBtn" class="btn btn-ghost btn-sm hide-mobile" title="Restaurar datos de ejemplo del rubro actual">
+          Reiniciar demo
+        </button>
+        <a href="index.html#precios" class="btn btn-primary btn-sm">Plan USD 20/mes</a>
+      </div>
+    </header>
+
+    <!-- 6-Tab Navigation -->
+    <nav class="app-nav" role="tablist" aria-label="Módulos de ComercioIA">
+      <button type="button" class="nav-tab active" role="tab" data-tab="pos" aria-selected="true" id="tabBtnPos">
+        <span>Mostrador</span>
+      </button>
+      <button type="button" class="nav-tab" role="tab" data-tab="stock" aria-selected="false" id="tabBtnStock">
+        <span>Stock &amp; OCR</span>
+        <span id="stockAlertBadge" class="nav-badge" style="display:none;">0</span>
+      </button>
+      <button type="button" class="nav-tab" role="tab" data-tab="promos" aria-selected="false" id="tabBtnPromos">
+        <span>Promociones IA</span>
+        <span id="promoCountBadge" class="nav-badge">0</span>
+      </button>
+      <button type="button" class="nav-tab" role="tab" data-tab="caja" aria-selected="false" id="tabBtnCaja">
+        <span>Caja &amp; Fiados</span>
+      </button>
+      <button type="button" class="nav-tab" role="tab" data-tab="copilot" aria-selected="false" id="tabBtnCopilot">
+        <span>Copiloto IA</span>
+      </button>
+      <button type="button" class="nav-tab" role="tab" data-tab="catalog" aria-selected="false" id="tabBtnCatalog">
+        <span>Catálogo &amp; Club</span>
+      </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="app-main">
+
+      <!-- ================================================================
+           TAB 1: MOSTRADOR (POS RÁPIDO)
+           ================================================================ -->
+      <section id="view-pos" class="view-panel active" role="tabpanel">
+        <div class="pos-layout">
+          <div>
+            <div class="pos-search-bar">
+              <div class="pos-search-wrap">
+                <svg class="pos-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="posSearch" type="text" class="input" placeholder="Buscar producto o escanear código de barras... (F2)" autocomplete="off" />
+              </div>
+              <button type="button" id="scanCameraBtn" class="btn btn-secondary" title="Usar cámara del celular o simular lectura de código de barras">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+                <span class="hide-mobile">Escanear</span>
+              </button>
+            </div>
+
+            <div id="posCategoryPills" class="cat-pills"></div>
+            <div id="posProductGrid" class="product-grid"></div>
+          </div>
+
+          <!-- Active Ticket -->
+          <aside class="pos-ticket" aria-label="Ticket en curso">
+            <div class="ticket-head">
+              <div>
+                <h2 id="ticketStoreName">Ticket en curso</h2>
+                <span id="ticketItemCount" style="font-size:0.78rem;color:var(--text-muted);">0 ítems · Atajos: F4 limpiar · F10 cobrar</span>
+              </div>
+              <button type="button" id="clearCartBtn" class="btn btn-ghost btn-sm">Limpiar</button>
+            </div>
+
+            <div id="cartItemsList" class="ticket-items"></div>
+            <div id="upsellStack" class="upsell-stack"></div>
+            <div id="appliedPromosBox" class="applied-promos" style="display:none;"></div>
+
+            <div class="ticket-controls">
+              <div>
+                <div style="font-size:0.74rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;">Medio de pago</div>
+                <div class="pay-chips" id="payMethodChips">
+                  <button type="button" class="pay-chip active" data-pay="efectivo">Efectivo</button>
+                  <button type="button" class="pay-chip" data-pay="qr_mp">QR MP</button>
+                  <button type="button" class="pay-chip" data-pay="transferencia">Transf.</button>
+                  <button type="button" class="pay-chip" data-pay="tarjeta">Tarjeta</button>
+                  <button type="button" class="pay-chip" data-pay="fiado">Fiado</button>
+                </div>
+              </div>
+
+              <div class="coupon-row">
+                <input id="couponInput" type="text" class="input" placeholder="Cupón (ej. VECINO15)" />
+                <button type="button" id="applyCouponBtn" class="btn btn-secondary btn-sm">Aplicar</button>
+              </div>
+            </div>
+
+            <div class="ticket-summary">
+              <div class="sum-line">
+                <span>Subtotal</span>
+                <span id="sumSubtotal" class="mono">$0</span>
+              </div>
+              <div class="sum-line discount" id="sumDiscountRow" style="display:none;">
+                <span>Ahorro por promociones</span>
+                <span id="sumDiscount" class="mono">-$0</span>
+              </div>
+              <div class="sum-total">
+                <span>TOTAL A COBRAR</span>
+                <strong id="sumTotal">$0</strong>
+              </div>
+              <div class="margin-strip">
+                <span>Ganancia estimada ticket: <strong id="sumProfit" class="mono">$0</strong></span>
+                <span>Margen neto: <strong id="sumMargin" class="mono">0%</strong></span>
+              </div>
+              <div class="ticket-cta-row">
+                <button type="button" id="quickFiadoBtn" class="btn btn-secondary" title="Cargar a cuenta corriente (F8)">Fiado</button>
+                <button type="button" id="checkoutBtn" class="btn btn-primary btn-lg">
+                  Cobrar venta <span class="kbd-hint">F10</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 2: STOCK & FACTURAS OCR IA
+           ================================================================ -->
+      <section id="view-stock" class="view-panel" role="tabpanel">
+        <div class="section-head">
+          <div>
+            <h1>Stock, Costos y Facturas de Proveedor IA</h1>
+            <p>Escaneá remitos o facturas mayoristas para detectar aumentos ocultos y actualizar tu stock en segundos.</p>
+          </div>
+          <div class="section-actions">
+            <button type="button" id="openBulkPriceBtn" class="btn btn-secondary btn-sm">Ajuste masivo %</button>
+            <button type="button" id="whatsappOrderBtn" class="btn btn-secondary btn-sm">Pedido WhatsApp a proveedor</button>
+            <button type="button" id="openNewProdBtn" class="btn btn-primary btn-sm">+ Nuevo producto</button>
+          </div>
+        </div>
+
+        <!-- AI Invoice OCR Panel -->
+        <div class="panel-card" style="margin-bottom:16px;">
+          <div class="ocr-dropzone">
+            <div>
+              <span class="tag tag-emerald">OCR IA · 0 tipeo manual</span>
+              <h2 style="margin:6px 0 3px;font-size:1.05rem;">Cargar factura o remito de proveedor por foto / PDF</h2>
+              <p style="margin:0;font-size:0.85rem;color:var(--text-secondary);">La IA lee cada renglón, suma el stock, detecta si el mayorista te subió el precio y te sugiere el nuevo precio de venta cuidando tu margen.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                Subir foto / PDF
+                <input id="invoiceFileInput" type="file" accept="image/*,.pdf" style="display:none;" />
+              </label>
+              <button type="button" id="demoOcrBtn" class="btn btn-ink btn-sm">Probar con factura mayorista</button>
+            </div>
+          </div>
+          <div id="ocrResultContainer"></div>
+        </div>
+
+        <!-- Inventory Table -->
+        <div class="panel-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+            <input id="stockFilterInput" type="text" class="input" style="max-width:340px;" placeholder="Filtrar inventario por nombre, SKU o proveedor..." />
+            <div id="stockSummaryTags" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Producto / SKU</th>
+                  <th>Categoría</th>
+                  <th>Costo</th>
+                  <th>Precio Venta</th>
+                  <th>Margen</th>
+                  <th>Stock / Cobertura</th>
+                  <th>Vencimiento</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="stockTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 3: MOTOR DE PROMOCIONES IA
+           ================================================================ -->
+      <section id="view-promos" class="view-panel" role="tabpanel">
+        <div class="section-head">
+          <div>
+            <h1>Motor de Promociones IA &amp; Guardián de Margen</h1>
+            <p>Reglas automáticas en mostrador (2x1, 3x2, combos, horarios, medios de pago) auditadas para no perder margen.</p>
+          </div>
+        </div>
+
+        <!-- AI Promo Radar -->
+        <div style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">
+          <h2 style="margin:0;font-size:1rem;font-weight:800;">Radar IA: oportunidades detectadas en tu stock hoy</h2>
+          <span class="tag tag-promo">Activación en 1 clic</span>
+        </div>
+        <div id="aiPromoRadar" class="radar-grid"></div>
+
+        <div class="two-col">
+          <!-- Active Promos List -->
+          <div class="panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h2 style="margin:0;font-size:1.05rem;">Promociones configuradas</h2>
+              <span style="font-size:0.8rem;color:var(--text-muted);">Se aplican solas al escanear</span>
+            </div>
+            <div id="activePromosList" class="promo-list"></div>
+          </div>
+
+          <!-- New Promo Builder + Live Margin Guardian -->
+          <div class="panel-card">
+            <h2 style="margin:0 0 4px;font-size:1.05rem;">Crear promoción con Guardián de Margen</h2>
+            <p style="margin:0 0 14px;font-size:0.83rem;color:var(--text-secondary);">Calculamos tu rentabilidad neta en tiempo real antes de activarla.</p>
+
+            <form id="newPromoForm" class="form-grid">
+              <div class="form-field full">
+                <label for="promoName">Nombre visible en ticket y flyer</label>
+                <input id="promoName" class="input" required placeholder="Ej. 2da al 50% en Bebidas" />
+              </div>
+
+              <div class="form-field">
+                <label for="promoType">Tipo de regla</label>
+                <select id="promoType" class="select">
+                  <option value="second_pct">2da unidad con % OFF</option>
+                  <option value="nxm">Llevá N pagá M (2x1 / 3x2)</option>
+                  <option value="category_pct">Descuento directo %</option>
+                  <option value="volume_pct">Volumen (a partir de N u.)</option>
+                  <option value="payment_pct">Por medio de pago</option>
+                  <option value="coupon">Cupón con código</option>
+                </select>
+              </div>
+
+              <div class="form-field" id="promoScopeField">
+                <label for="promoCategory">Rubro / Categoría</label>
+                <select id="promoCategory" class="select"></select>
+              </div>
+
+              <div class="form-field" id="promoPctField">
+                <label for="promoPercent">Descuento (%)</label>
+                <input id="promoPercent" type="number" min="1" max="90" value="50" class="input mono" />
+              </div>
+
+              <div class="form-field" id="promoNxmField" style="display:none;">
+                <label for="promoBuyQty">Lleva / Paga (ej. 3 y 2)</label>
+                <div style="display:flex;gap:6px;">
+                  <input id="promoBuyQty" type="number" min="2" max="12" value="3" class="input mono" />
+                  <input id="promoPayQty" type="number" min="1" max="11" value="2" class="input mono" />
+                </div>
+              </div>
+
+              <div class="form-field" id="promoPayField" style="display:none;">
+                <label for="promoPaymentMethod">Medio de pago</label>
+                <select id="promoPaymentMethod" class="select">
+                  <option value="efectivo">Efectivo</option>
+                  <option value="transferencia">Transferencia</option>
+                  <option value="qr_mp">QR Mercado Pago</option>
+                </select>
+              </div>
+
+              <div class="form-field" id="promoCodeField" style="display:none;">
+                <label for="promoCode">Código de cupón</label>
+                <input id="promoCode" class="input mono" placeholder="VERANO20" />
+              </div>
+
+              <div class="form-field">
+                <label for="promoStartHour">Franja horaria (desde / hasta)</label>
+                <div style="display:flex;gap:6px;">
+                  <input id="promoStartHour" type="number" min="0" max="23" value="0" class="input mono" />
+                  <input id="promoEndHour" type="number" min="1" max="24" value="24" class="input mono" />
+                </div>
+              </div>
+
+              <div class="form-field full">
+                <div id="marginGuardianOutput" class="guardian-box safe"></div>
+              </div>
+
+              <div class="form-field full">
+                <button type="submit" class="btn btn-primary" style="width:100%;">Activar promoción en mostrador</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 4: CAJA, ARQUEO CIEGO & FIADOS
+           ================================================================ -->
+      <section id="view-caja" class="view-panel" role="tabpanel">
+        <div class="section-head">
+          <div>
+            <h1>Caja del Turno, Arqueo Ciego y Fiados</h1>
+            <p>Controlá efectivo, transferencias, gastos diarios y cobrá cuentas corrientes por WhatsApp.</p>
+          </div>
+          <div class="section-actions">
+            <button type="button" id="openExpenseBtn" class="btn btn-secondary btn-sm">+ Registrar gasto</button>
+            <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">Exportar ventas CSV / IVA</button>
+          </div>
+        </div>
+
+        <div id="cajaKpis" class="kpi-grid"></div>
+
+        <div class="two-col">
+          <!-- Fiados / Cuentas Corrientes -->
+          <div class="panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h2 style="margin:0;font-size:1.05rem;">Cuentas Corrientes (Fiado)</h2>
+              <button type="button" id="openNewCustomerBtn" class="btn btn-secondary btn-sm">+ Nuevo cliente</button>
+            </div>
+            <div id="fiadosList" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+
+          <!-- Arqueo Ciego + Ventas Recientes -->
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="panel-card">
+              <h2 style="margin:0 0 4px;font-size:1.05rem;">Arqueo Ciego de Caja</h2>
+              <p style="margin:0 0 12px;font-size:0.83rem;color:var(--text-secondary);">El cajero ingresa el efectivo contado en el cajón sin ver el esperado; el sistema audita el cierre.</p>
+              <div style="display:flex;gap:8px;">
+                <input id="blindCashInput" type="number" class="input mono" placeholder="Efectivo contado ($ ARS)" />
+                <button type="button" id="runBlindCountBtn" class="btn btn-ink">Auditar cierre</button>
+              </div>
+              <div id="blindCountResult" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="panel-card">
+              <h2 style="margin:0 0 10px;font-size:1.05rem;">Últimos comprobantes emitidos</h2>
+              <div id="recentSalesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 5: COPILOTO IA & RENTABILIDAD
+           ================================================================ -->
+      <section id="view-copilot" class="view-panel" role="tabpanel">
+        <div class="section-head">
+          <div>
+            <h1>Copiloto IA &amp; Rentabilidad Real</h1>
+            <p>Consultá tus números en lenguaje natural y detectá fugas de margen o quiebres antes de que ocurran.</p>
+          </div>
+        </div>
+
+        <div id="copilotKpis" class="kpi-grid"></div>
+
+        <div class="two-col">
+          <!-- Interactive AI Chat -->
+          <div class="panel-card copilot-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border-subtle);">
+              <div>
+                <h2 style="margin:0;font-size:1rem;">Asistente Comercial IA</h2>
+                <span style="font-size:0.76rem;color:var(--text-muted);">Conectado en vivo a tus ventas, stock, costos y fiados</span>
+              </div>
+              <span class="tag tag-emerald">Cero API keys</span>
+            </div>
+
+            <div id="copilotChatFeed" class="chat-feed"></div>
+
+            <div class="quick-prompts">
+              <button type="button" class="quick-prompt-btn" data-q="¿Cuánto gané limpio hoy y qué margen tengo?">¿Cuánto gané limpio hoy?</button>
+              <button type="button" class="quick-prompt-btn" data-q="¿Qué promoción me conviene lanzar ahora?">¿Qué promo lanzo?</button>
+              <button type="button" class="quick-prompt-btn" data-q="¿Qué productos tengo que reponer pronto?">¿Qué debo reponer?</button>
+              <button type="button" class="quick-prompt-btn" data-q="¿Quién me debe fiado?">¿Quién me debe fiado?</button>
+            </div>
+
+            <form id="copilotForm" style="display:flex;gap:8px;">
+              <input id="copilotInput" type="text" class="input" placeholder="Preguntale a tu comercio (ej. ¿cómo está la caja?)" />
+              <button type="submit" class="btn btn-primary">Preguntar</button>
+            </form>
+          </div>
+
+          <!-- Anomalies + Breakdown Charts -->
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="panel-card">
+              <h2 style="margin:0 0 10px;font-size:1.05rem;">Alertas operativas en vivo</h2>
+              <div id="anomalyList" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+
+            <div class="panel-card">
+              <h2 style="margin:0 0 12px;font-size:1.05rem;">Mix de medios de pago y top productos</h2>
+              <div id="paymentChart"></div>
+              <div style="height:12px;"></div>
+              <div id="topProductsChart"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 6: CATÁLOGO EXPRESS & CLUB DE FIDELIZACIÓN
+           ================================================================ -->
+      <section id="view-catalog" class="view-panel" role="tabpanel">
+        <div class="section-head">
+          <div>
+            <h1>Catálogo Express sin Comisiones &amp; Club de Clientes</h1>
+            <p>Tu stock publicado automáticamente para pedidos por WhatsApp + fidelización por DNI sin apps externas.</p>
+          </div>
+          <div class="section-actions">
+            <button type="button" id="simulateOrderBtn" class="btn btn-promo btn-sm">Simular pedido entrante WhatsApp</button>
+            <button type="button" id="copyCatalogLinkBtn" class="btn btn-secondary btn-sm">Copiar link del catálogo</button>
+          </div>
+        </div>
+
+        <div id="incomingOrdersArea" style="margin-bottom:16px;"></div>
+
+        <div class="two-col">
+          <!-- Loyalty Club -->
+          <div class="panel-card">
+            <h2 style="margin:0 0 4px;font-size:1.05rem;">Club de Fidelización y Reactivación</h2>
+            <p style="margin:0 0 14px;font-size:0.83rem;color:var(--text-secondary);">Cada compra suma puntos automáticos por DNI/teléfono. Detectamos clientes inactivos para recuperarlos por WhatsApp.</p>
+            <div id="loyaltyList" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+
+          <!-- Live Express Catalog Mobile Preview -->
+          <div class="panel-card">
+            <div style="text-align:center;margin-bottom:12px;">
+              <span class="tag tag-emerald">Sincronizado con tu stock real · 0% comisión</span>
+              <h2 style="margin:6px 0 0;font-size:1rem;">Vista previa en el celular de tus clientes</h2>
+            </div>
+            <div class="phone-frame">
+              <div class="phone-header">
+                <div style="font-weight:800;font-size:1rem;" id="catalogStoreTitle">Almacén La Esquina</div>
+                <div style="font-size:0.76rem;color:var(--text-on-ink-muted);" id="catalogStoreSub">Pedidos directos · Retiro o envío en el día</div>
+              </div>
+              <div id="catalogItemsPreview" class="phone-body"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ====================================================================
+       MODALS
+       ==================================================================== -->
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="checkoutModalTitle">Finalizar cobro</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="checkoutModal">Cerrar</button>
+      </div>
+      <div id="checkoutModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Weight / Variant Modal -->
+  <div id="itemOptionModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-head">
+        <h3 id="itemOptionTitle">Seleccionar cantidad</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="itemOptionModal">Cerrar</button>
+      </div>
+      <div id="itemOptionBody"></div>
+    </div>
+  </div>
+
+  <!-- Flyer & WhatsApp Studio Modal -->
+  <div id="flyerModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:660px;">
+      <div class="modal-head">
+        <h3>Flyer &amp; Difusión WhatsApp en 1 clic</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="flyerModal">Cerrar</button>
+      </div>
+      <div class="two-col-equal">
+        <div>
+          <canvas id="promoFlyerCanvas" style="width:100%;border-radius:12px;border:1px solid var(--border-default);"></canvas>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <label style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);">Texto listo para WhatsApp / Instagram:</label>
+          <textarea id="flyerCopyText" class="textarea" rows="8"></textarea>
+          <button type="button" id="downloadFlyerBtn" class="btn btn-primary">Descargar imagen PNG (1080×1350)</button>
+          <button type="button" id="copyFlyerTextBtn" class="btn btn-secondary">Copiar mensaje para WhatsApp</button>
+          <a id="shareFlyerWaBtn" target="_blank" rel="noopener" class="btn btn-ink">Abrir en WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Form Modal (New Product / Bulk Price / Expense / Customer) -->
+  <div id="formModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="formModalTitle">Formulario</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="formModal">Cerrar</button>
+      </div>
+      <div id="formModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 80mm Thermal Print Ticket Container -->
+  <div id="printTicketArea"></div>
+
+  <!-- Toast -->
+  <div id="appToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="store-presets.js"></script>
+  <script src="promo-engine.js"></script>
+  <script src="ai-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
