@@ -278,6 +278,55 @@
       ],
       expenses: [],
       cashOpening: 80000
+    },
+
+    barberia: {
+      id: 'barberia',
+      label: 'Barbería & Peluquería',
+      storeName: 'Barba & Navaja Studio',
+      city: 'Paraná, Entre Ríos',
+      phone: '5493435778899',
+      cuit: '20-37441820-6',
+      ticketFooter: '¡Gracias por pasar! Acumulá puntos con tu DNI y reservá tu próximo turno por WhatsApp.',
+      categories: ['Cortes', 'Barba & Ritual', 'Color & Estética', 'Ceras & Pomadas', 'Cuidado Barba', 'Bebidas Barra'],
+      products: [
+        { id: 'b1', sku: 'SRV-001', name: 'Corte Clásico / Fade', category: 'Cortes', cost: 2200, price: 12000, stock: 999, minStock: 10, dailyAvg: 11.0, lastSoldDaysAgo: 0, byWeight: false, isService: true, variants: ['Barbero: Lucas', 'Barbero: Mati', 'Barbero: Santi'], expiry: null, supplier: 'Servicio Salón', paused: false },
+        { id: 'b2', sku: 'SRV-002', name: 'Corte + Barba + Perfilado', category: 'Cortes', cost: 3400, price: 17500, stock: 999, minStock: 10, dailyAvg: 8.5, lastSoldDaysAgo: 0, byWeight: false, isService: true, variants: ['Barbero: Lucas', 'Barbero: Mati', 'Barbero: Santi'], expiry: null, supplier: 'Servicio Salón', paused: false },
+        { id: 'b3', sku: 'SRV-003', name: 'Barba Completa + Toalla Caliente', category: 'Barba & Ritual', cost: 1600, price: 8500, stock: 999, minStock: 10, dailyAvg: 4.5, lastSoldDaysAgo: 0, byWeight: false, isService: true, variants: ['Barbero: Lucas', 'Barbero: Mati'], expiry: null, supplier: 'Servicio Salón', paused: false },
+        { id: 'b4', sku: 'SRV-004', name: 'Corte Niño (hasta 12 años)', category: 'Cortes', cost: 1500, price: 9500, stock: 999, minStock: 10, dailyAvg: 3.0, lastSoldDaysAgo: 0, byWeight: false, isService: true, variants: ['Barbero: Lucas', 'Barbero: Santi'], expiry: null, supplier: 'Servicio Salón', paused: false },
+        { id: 'b5', sku: 'SRV-005', name: 'Claritos / Platinado + Nutrición', category: 'Color & Estética', cost: 9500, price: 32000, stock: 999, minStock: 10, dailyAvg: 1.2, lastSoldDaysAgo: 1, byWeight: false, isService: true, variants: ['Barbero: Lucas', 'Barbero: Mati'], expiry: null, supplier: 'Servicio Salón', paused: false },
+        { id: 'b6', sku: 'SRV-006', name: 'Perfilado de Cejas + Mascarilla Negra', category: 'Color & Estética', cost: 1200, price: 6500, stock: 999, minStock: 10, dailyAvg: 2.8, lastSoldDaysAgo: 0, byWeight: false, isService: true, variants: ['Barbero: Mati', 'Barbero: Santi'], expiry: null, supplier: 'Servicio Salón', paused: false },
+        { id: 'b7', sku: '7798311001012', name: 'Cera Mate Fijación Fuerte 100 g', category: 'Ceras & Pomadas', cost: 4800, price: 9800, stock: 16, minStock: 6, dailyAvg: 2.4, lastSoldDaysAgo: 0, byWeight: false, expiry: daysFromNow(240), supplier: 'Distribuidora Barber Pro', paused: false },
+        { id: 'b8', sku: '7798311001029', name: 'Pomada Base Agua Brillo Medio 100 g', category: 'Ceras & Pomadas', cost: 4500, price: 9200, stock: 14, minStock: 6, dailyAvg: 1.8, lastSoldDaysAgo: 0, byWeight: false, expiry: daysFromNow(210), supplier: 'Distribuidora Barber Pro', paused: false },
+        { id: 'b9', sku: '7798311001036', name: 'Aceite para Barba Cedro & Bergamota 30 ml', category: 'Cuidado Barba', cost: 5600, price: 11500, stock: 5, minStock: 6, dailyAvg: 1.5, lastSoldDaysAgo: 0, byWeight: false, expiry: daysFromNow(180), supplier: 'Cosmética Masculina Sur', paused: false },
+        { id: 'b10', sku: '7798311001043', name: 'Bálsamo Post-Afeitado Calmante 150 ml', category: 'Cuidado Barba', cost: 5200, price: 10800, stock: 12, minStock: 4, dailyAvg: 0.15, lastSoldDaysAgo: 37, byWeight: false, expiry: daysFromNow(95), supplier: 'Cosmética Masculina Sur', paused: false },
+        { id: 'b11', sku: '7798311001050', name: 'Shampoo Anticaída & Barba 250 ml', category: 'Cuidado Barba', cost: 6100, price: 12900, stock: 11, minStock: 5, dailyAvg: 0.9, lastSoldDaysAgo: 2, byWeight: false, expiry: daysFromNow(12), supplier: 'Cosmética Masculina Sur', paused: false },
+        { id: 'b12', sku: '7798311001067', name: 'Cerveza Artesanal Lata / Café Espresso', category: 'Bebidas Barra', cost: 1350, price: 3200, stock: 30, minStock: 10, dailyAvg: 5.5, lastSoldDaysAgo: 0, byWeight: false, expiry: daysFromNow(85), supplier: 'Distribuidora Litoral', paused: false }
+      ],
+      promos: [
+        { id: 'bpr1', name: 'Pack Look Completo: Corte + Barba + Cera Mate', type: 'combo', active: true, productIds: ['b2', 'b7'], comboPrice: 24500, stackable: false, priority: 10, days: [0,1,2,3,4,5,6], startHour: 0, endHour: 24, redemptions: 23 },
+        { id: 'bpr2', name: '2da Pomada / Cera al 50% OFF', type: 'second_pct', active: true, category: 'Ceras & Pomadas', percent: 50, stackable: false, priority: 8, days: [0,1,2,3,4,5,6], startHour: 0, endHour: 24, redemptions: 12 },
+        { id: 'bpr3', name: '10% OFF abonando en Efectivo', type: 'payment_pct', active: true, paymentMethod: 'efectivo', percent: 10, minAmount: 8000, stackable: true, priority: 3, days: [0,1,2,3,4,5,6], startHour: 0, endHour: 24, redemptions: 38 },
+        { id: 'bpr4', name: 'Cupón BARBER15 (15% en Productos)', type: 'coupon', active: true, code: 'BARBER15', category: 'Cuidado Barba', percent: 15, minAmount: 5000, stackable: false, priority: 7, days: [0,1,2,3,4,5,6], startHour: 0, endHour: 24, redemptions: 7 }
+      ],
+      customers: [
+        { id: 'bc1', name: 'Tomás Quiroga', dni: '38450112', phone: '5493434112299', creditLimit: 40000, balance: 0, points: 620, lastPurchaseDaysAgo: 3, tier: 'VIP', movements: [] },
+        { id: 'bc2', name: 'Federico Álvarez', dni: '34998210', phone: '5493434887711', creditLimit: 35000, balance: 12000, points: 310, lastPurchaseDaysAgo: 10, tier: 'Frecuente', movements: [{ date: hoursAgo(240), desc: 'Corte Fade (saldo pendiente)', amount: 12000, type: 'charge' }] },
+        { id: 'bc3', name: 'Nicolás Herrera', dni: '36771004', phone: '5493435339988', creditLimit: 30000, balance: 0, points: 480, lastPurchaseDaysAgo: 34, tier: 'Inactivo', movements: [] }
+      ],
+      suppliers: [
+        { id: 'bs1', name: 'Distribuidora Barber Pro', phone: '5493434229900', category: 'Ceras, Pomadas y Filos', leadDays: 2 },
+        { id: 'bs2', name: 'Cosmética Masculina Sur', phone: '5493434661188', category: 'Aceites, Shampoos y Bálsamos', leadDays: 3 }
+      ],
+      sales: [
+        { id: 'V-5011', timestamp: hoursAgo(4), items: [{ productId: 'b2', name: 'Corte + Barba + Perfilado', qty: 1, price: 17500, cost: 3400 }, { productId: 'b7', name: 'Cera Mate Fijación Fuerte 100 g', qty: 1, price: 9800, cost: 4800 }], subtotal: 27300, discount: 2800, total: 24500, costTotal: 8200, paymentMethod: 'qr_mp', promosApplied: ['Pack Look Completo: Corte + Barba + Cera Mate'], customerId: 'bc1' },
+        { id: 'V-5012', timestamp: hoursAgo(2), items: [{ productId: 'b1', name: 'Corte Clásico / Fade', qty: 1, price: 12000, cost: 2200 }, { productId: 'b12', name: 'Cerveza Artesanal Lata / Café Espresso', qty: 1, price: 3200, cost: 1350 }], subtotal: 15200, discount: 1520, total: 13680, costTotal: 3550, paymentMethod: 'efectivo', promosApplied: ['10% OFF abonando en Efectivo'], customerId: null },
+        { id: 'V-5013', timestamp: hoursAgo(1), items: [{ productId: 'b5', name: 'Claritos / Platinado + Nutrición', qty: 1, price: 32000, cost: 9500 }, { productId: 'b9', name: 'Aceite para Barba Cedro & Bergamota 30 ml', qty: 1, price: 11500, cost: 5600 }], subtotal: 43500, discount: 0, total: 43500, costTotal: 15100, paymentMethod: 'transferencia', promosApplied: [], customerId: null }
+      ],
+      expenses: [
+        { id: 'be1', timestamp: hoursAgo(5), concept: 'Caja de filos descartables + cuellos papel', amount: 11200, category: 'Insumos' }
+      ],
+      cashOpening: 35000
     }
   };
 

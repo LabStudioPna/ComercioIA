@@ -454,8 +454,8 @@
     const visible = list.slice(0, ui.posLimit);
     grid.innerHTML = visible.map(p => {
       const promoTag = getPromoTagForProduct(p);
-      const isOut = p.stock <= 0;
-      const isLow = p.stock <= p.minStock;
+      const isOut = !p.isService && p.stock <= 0;
+      const isLow = !p.isService && p.stock <= p.minStock;
       return `
         <button type="button" class="prod-tile ${isOut ? 'out-stock' : ''} ${p.paused ? 'paused' : ''}" data-prod-id="${p.id}">
           <div>
@@ -465,6 +465,8 @@
                 ? '<span class="tag tag-neutral">Pausado</span>'
                 : promoTag
                 ? `<span class="tag tag-promo">${escapeHtml(promoTag)}</span>`
+                : p.isService
+                ? '<span class="tag tag-emerald">Servicio</span>'
                 : p.byWeight
                 ? '<span class="tag tag-neutral">Balanza</span>'
                 : ''}
@@ -473,7 +475,7 @@
           </div>
           <div class="prod-tile-foot">
             <span class="prod-price">${fmt(p.price)}${p.byWeight ? '<small style="font-size:0.7rem;font-weight:600;">/kg</small>' : ''}</span>
-            <span class="prod-stock-label ${isLow ? 'low' : ''}">${isOut ? 'Sin stock' : fmtQty(p.stock, p.byWeight)}</span>
+            <span class="prod-stock-label ${isLow ? 'low' : ''}">${p.isService ? 'Turno / Salón' : isOut ? 'Sin stock' : fmtQty(p.stock, p.byWeight)}</span>
           </div>
         </button>
       `;

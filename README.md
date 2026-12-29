@@ -1,6 +1,8 @@
 # ComercioIA — Punto de Venta, Stock y Promociones con IA
 
-Plataforma SaaS **PWA offline-first** diseñada para comercios minoristas de Argentina (almacenes, kioscos, indumentaria, dietéticas, fiambrerías, ferreterías y bazares).
+Plataforma SaaS **PWA offline-first** diseñada para comercios minoristas y servicios de Argentina (almacenes, kioscos, indumentaria, dietéticas, fiambrerías, ferreterías, bazares y **barberías/peluquerías**).
+
+Incluye **Guía Completa interactiva** (`guia-completa.html`) con buscador en vivo, tutorial paso a paso para carga de productos por Excel/CSV, checklist de puesta en marcha en 5 días y consultas copiables para el Copiloto IA.
 
 ## Módulos incluidos (`app.html`)
 1. **Mostrador (POS Rápido):** búsqueda instantánea, soporte lector USB y cámara, códigos por peso (balanza), variantes por talle/color, billetes argentinos para vuelto, QR Mercado Pago, ticket térmico 80mm, comprobante WhatsApp y **Modo Mostrador** de alto contraste.

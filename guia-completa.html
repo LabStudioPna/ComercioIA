@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía Completa de ComercioIA — Cómo Usar el POS, Importar Excel, Promociones IA y Barbería</title>
+  <meta name="description" content="Manual práctico y roadmap en 5 días para dominar ComercioIA: cómo cargar miles de productos desde Excel/CSV, escanear facturas con OCR IA, activar promociones rentables y gestionar almacenes, indumentaria o barberías." />
+  <meta name="theme-color" content="#111D18" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tokens.css" />
+  <script src="tracker.js" defer></script>
+  <style>
+    /* ========================================================================
+       ComercioIA — Guía Completa Interactive Manual Styles
+       ======================================================================== */
+    .guide-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 24px;
+    }
+
+    .guide-header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .guide-hero {
+      background: #111D18;
+      color: #F6F4EF;
+      padding: 46px 24px 44px;
+      border-bottom: 1px solid rgba(246, 244, 239, 0.1);
+    }
+
+    .guide-hero-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .guide-hero h1 {
+      margin: 10px 0 12px;
+      font-size: clamp(2rem, 3.8vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      max-width: 24ch;
+      color: #F6F4EF;
+    }
+
+    .guide-hero h1 em {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      color: #7AE5C2;
+    }
+
+    .guide-hero p {
+      margin: 0 0 22px;
+      color: #B9C9C0;
+      font-size: 1.02rem;
+      max-width: 64ch;
+    }
+
+    .guide-search-wrap {
+      position: relative;
+      max-width: 620px;
+    }
+
+    .guide-search-wrap input {
+      width: 100%;
+      padding: 13px 16px 13px 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(246, 244, 239, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      font-size: 0.95rem;
+    }
+
+    .guide-search-wrap input::placeholder {
+      color: rgba(246, 244, 239, 0.65);
+    }
+
+    .guide-search-wrap input:focus {
+      outline: none;
+      border-color: #7AE5C2;
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .guide-search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(246, 244, 239, 0.7);
+      pointer-events: none;
+    }
+
+    .guide-layout {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Sticky Sidebar TOC + Progress Tracker */
+    .guide-sidebar {
+      position: sticky;
+      top: 78px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .toc-card, .progress-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .toc-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background var(--dur-fast), color var(--dur-fast);
+    }
+
+    .toc-list a:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .prog-track {
+      height: 9px;
+      border-radius: var(--radius-full);
+      background: var(--bg-subtle);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-emerald);
+      transition: width 260ms var(--ease-out);
+    }
+
+    /* Content Sections */
+    .guide-content {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .guide-sec {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-xs);
+      scroll-margin-top: 84px;
+    }
+
+    .guide-sec.hidden-search {
+      display: none;
+    }
+
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .guide-sec h2 {
+      margin: 6px 0 10px;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .guide-sec h3 {
+      margin: 18px 0 8px;
+      font-size: 1.06rem;
+      font-weight: 800;
+    }
+
+    .guide-sec p {
+      margin: 0 0 12px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .cards-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .mini-box {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mini-box h3 {
+      margin: 6px 0 6px;
+      font-size: 0.98rem;
+    }
+
+    .mini-box p {
+      margin: 0;
+      font-size: 0.86rem;
+    }
+
+    /* Numbered Steps */
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .step-card {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .step-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-ink);
+      color: var(--text-on-ink);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Callouts */
+    .callout {
+      padding: 15px 18px;
+      border-radius: var(--radius-md);
+      margin: 14px 0;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .callout-emerald {
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald-ink);
+    }
+
+    .callout-amber {
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber-ink);
+    }
+
+    .callout-promo {
+      background: var(--accent-promo-soft);
+      color: var(--accent-promo-ink);
+    }
+
+    /* Tables */
+    .guide-table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .guide-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .guide-table th {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .guide-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    .guide-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Roadmap Checklists */
+    .day-block {
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      background: var(--bg-canvas);
+    }
+
+    .day-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 7px 0;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent-emerald);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-item.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Copyable Prompts */
+    .prompt-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .prompt-text {
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Responsive & Print */
+    @media (max-width: 960px) {
+      .guide-layout {
+        grid-template-columns: 1fr;
+      }
+      .guide-sidebar {
+        position: static;
+      }
+      .cards-3, .cards-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .guide-header, .guide-sidebar, .no-print {
+        display: none !important;
+      }
+      .guide-layout {
+        display: block;
+        padding: 0;
+      }
+      .guide-sec {
+        break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #ddd;
+        margin-bottom: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="guide-header">
+    <div class="guide-header-inner">
+      <a href="index.html" class="brand-lockup">
+        <img src="icon.svg" alt="ComercioIA" />
+        <span>Comercio<em>IA</em></span>
+      </a>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-ghost btn-sm">Inicio</a>
+        <button type="button" id="guideThemeBtn" class="btn btn-secondary btn-sm">Modo Oscuro</button>
+        <button type="button" onclick="window.print()" class="btn btn-secondary btn-sm">Imprimir / PDF</button>
+        <a href="app.html" class="btn btn-primary btn-sm">Abrir ComercioIA →</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero + Live Search -->
+  <section class="guide-hero">
+    <div class="guide-hero-inner">
+      <span class="tag tag-emerald">Manual oficial para comerciantes y barberos</span>
+      <h1>Guía Completa y Roadmap para dominar <em>ComercioIA</em> desde cero</h1>
+      <p>Aprendé paso a paso cómo subir miles de productos desde Excel, escanear facturas de proveedores, activar promociones que cuidan tu margen y operar tu comercio o barbería incluso sin internet.</p>
+      <div class="guide-search-wrap no-print">
+        <svg class="guide-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="help-search" type="search" placeholder="Buscá en la guía: Excel, CSV, SKU, barbería, 3x2, OCR, fiado, arqueo, offline, Mercado Pago..." />
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Layout -->
+  <div class="guide-layout">
+    <!-- Left Sidebar -->
+    <aside class="guide-sidebar">
+      <div class="progress-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="toc-title" style="margin:0;">Tu puesta en marcha</span>
+          <strong id="prog-pct" class="mono" style="color:var(--accent-emerald);">0%</strong>
+        </div>
+        <div class="prog-track"><div id="prog-fill" class="prog-fill"></div></div>
+        <div id="prog-count" style="font-size:0.78rem;color:var(--text-muted);">0 de 18 pasos completados</div>
+      </div>
+
+      <nav class="toc-card" aria-label="Índice de la guía">
+        <div class="toc-title">Contenido de la guía</div>
+        <ul class="toc-list">
+          <li><a href="#que-es">1. ¿Qué es ComercioIA?</a></li>
+          <li><a href="#empezar">2. Empezar en 1 minuto + App PWA</a></li>
+          <li><a href="#excel">3. Cómo incorporar productos por Excel</a></li>
+          <li><a href="#roadmap">4. Roadmap en 5 días (Checklist)</a></li>
+          <li><a href="#pestanas">5. Qué hace cada una de las 6 pestañas</a></li>
+          <li><a href="#rubros-barberia">6. Uso por rubro + Guía Barbería</a></li>
+          <li><a href="#prompts">7. Consultas listas para Copiloto IA</a></li>
+          <li><a href="#planes">8. Planes, 5 días gratis y Mercado Pago</a></li>
+          <li><a href="#problemas">9. ¿Qué hago si...? (Solución rápida)</a></li>
+          <li><a href="#glosario">10. Glosario comercial rápido</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Guide Body -->
+    <main class="guide-content">
+      <div id="search-empty" class="callout callout-amber" style="display:none;">
+        No encontramos coincidencias exactas para tu búsqueda. Probá con palabras como <strong>Excel</strong>, <strong>barbería</strong>, <strong>promo</strong>, <strong>OCR</strong>, <strong>fiado</strong> o <strong>offline</strong>.
+      </div>
+
+      <!-- SECTION 1 -->
+      <section id="que-es" class="guide-sec searchable-sec">
+        <div class="sec-kicker">01 · Visión general</div>
+        <h2>¿Qué es ComercioIA? (Explicado en 1 minuto)</h2>
+        <p><strong>ComercioIA</strong> es un sistema de punto de venta (POS), control de stock y motor de promociones con Inteligencia Artificial pensado para comercios y servicios de Argentina. Funciona directo desde el navegador en cualquier PC, tablet o celular, y sigue operando aunque se corte internet.</p>
+
+        <div class="cards-3">
+          <div class="mini-box">
+            <span class="tag tag-emerald">Mostrador rápido</span>
+            <h3>Cobrás en 3 toques</h3>
+            <p>Compatible con lector de barras USB, cámara del celular, balanza por kilo, variantes (talles o barberos), billetes argentinos para el vuelto y QR Mercado Pago.</p>
+          </div>
+          <div class="mini-box">
+            <span class="tag tag-promo">Excel + OCR IA</span>
+            <h3>Cero carga manual</h3>
+            <p>Subís miles de productos desde tu Excel en segundos, o sacás foto a la factura del mayorista para sumar stock y detectar aumentos ocultos de precio.</p>
+          </div>
+          <div class="mini-box">
+            <span class="tag tag-amber">Guardián de Margen</span>
+            <h3>Promos sin perder plata</h3>
+            <p>Activás 2x1, 3x2, combos, efectivo o cupones. Antes de publicar, la IA calcula tu ganancia neta real y te crea el flyer listo para WhatsApp e Instagram.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="empezar" class="guide-sec searchable-sec">
+        <div class="sec-kicker">02 · Primer acceso</div>
+        <h2>Cómo empezar en 1 minuto e instalarla como App (PWA)</h2>
+        <p>No necesitás descargar instaladores pesados de Windows ni contratar técnicos. Todo arranca en segundos:</p>
+
+        <div class="step-list">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div>
+              <strong>Entrá a la aplicación y elegí tu rubro</strong>
+              <p style="margin:4px 0 0;">Arriba a la izquierda en <a href="app.html" style="color:var(--accent-emerald);font-weight:700;">ComercioIA</a> tenés el selector de rubro: <strong>Almacén &amp; Kiosco</strong>, <strong>Indumentaria &amp; Calzado</strong>, <strong>Dietética &amp; Fiambrería</strong>, <strong>Ferretería &amp; Bazar</strong> o <strong>Barbería &amp; Peluquería</strong>.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div>
+              <strong>Instalala como aplicación en tu celular o computadora</strong>
+              <p style="margin:4px 0 0;"><strong>En Android (Chrome):</strong> menú ⋮ → <em>"Agregar a pantalla principal / Instalar app"</em>.<br/><strong>En iPhone (Safari):</strong> botón Compartir ↑ → <em>"Agregar a inicio"</em>.<br/><strong>En PC (Chrome/Edge):</strong> ícono de instalar en la barra de direcciones.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div>
+              <strong>Probá el Modo Mostrador (Alto Contraste)</strong>
+              <p style="margin:4px 0 0;">Si atendés en horario pico, de noche o en un local 24 hs, activá <strong>Modo Mostrador</strong> en la barra superior para ver tarjetas más amplias y descanso visual.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: MASTER EXCEL GUIDE -->
+      <section id="excel" class="guide-sec searchable-sec">
+        <div class="sec-kicker">03 · Carga masiva de catálogo</div>
+        <h2>Cómo incorporar productos por Excel / CSV (de 10 a 10.000+ SKUs)</h2>
+        <p>Esta es la forma más rápida de cargar tu local el primer día y de actualizar cientos de precios cuando llega una lista nueva de tu proveedor. Todos los productos cargados se reflejan automáticamente con la misma estética de tarjetas, rubros y buscador en <strong>Mostrador</strong>, <strong>Stock</strong>, <strong>Promociones</strong> y <strong>Catálogo Express</strong>.</p>
+
+        <div class="step-list">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div>
+              <strong>Usá tu Excel actual o descargá nuestra plantilla oficial</strong>
+              <p style="margin:4px 0 0;">Entrá a la pestaña <strong>Stock &amp; OCR</strong> → botón <strong>"Descargar plantilla .xlsx"</strong> si querés un archivo ya armado. Si ya tenés un Excel de tu sistema anterior o de tu mayorista (<code>.xlsx</code>, <code>.xls</code> o <code>.csv</code>), podés subirlo tal cual sin renombrar columnas.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div>
+              <strong>Subí el archivo y revisá el auto-mapeo inteligente</strong>
+              <p style="margin:4px 0 0;">Tocá <strong>"Importar Excel / CSV"</strong> y arrastrá tu planilla. ComercioIA detecta automáticamente el formato argentino (punto y coma <code>;</code> o coma <code>,</code>, signos <code>$</code>, miles con punto como <code>$ 12.500,50</code>) y empareja tus encabezados con una vista previa de las primeras 5 filas.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div>
+              <strong>Elegí el margen automático (si tu Excel solo trae costos) y el modo de carga</strong>
+              <p style="margin:4px 0 0;">Si la columna <strong>Precio Venta</strong> viene vacía, indicá un margen por defecto (ej. <code>45%</code>) y ComercioIA calcula los precios redondeados a múltiplos de <code>$50</code>.<br/>
+              • <strong>Sumar nuevos y actualizar existentes por SKU (recomendado):</strong> actualiza precios/stock de los códigos que ya tenías sin borrar el resto, y suma los códigos nuevos.<br/>
+              • <strong>Reemplazar catálogo completo:</strong> ideal el Día 1 para reemplazar los productos de demo por tu catálogo real.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <div>
+              <strong>Reflejo instantáneo y guardado en IndexedDB (100% offline)</strong>
+              <p style="margin:4px 0 0;">Al confirmar, los miles de productos se guardan en <strong>IndexedDB</strong> (la base de datos de alta capacidad del navegador). En <strong>Mostrador</strong> se crean solas las pestañas de tus rubros con contador, el lector de barras encuentra cualquier código al instante (<code>F2</code>) y la grilla pagina de a 48 tarjetas para mantener máxima fluidez.</p>
+            </div>
+          </div>
+        </div>
+
+        <h3>Tabla de columnas admitidas en tu Excel / CSV</h3>
+        <div class="guide-table-wrap">
+          <table class="guide-table">
+            <thead>
+              <tr>
+                <th>Campo</th>
+                <th>Nombres que reconoce solos</th>
+                <th>Ejemplo válido</th>
+                <th>Para qué sirve</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Nombre *</strong></td>
+                <td><code>Nombre</code>, <code>Articulo</code>, <code>Producto</code>, <code>Descripcion</code></td>
+                <td><code>Yerba Mate Suave 1 kg</code></td>
+                <td>Obligatorio. Título visible en la tarjeta y ticket.</td>
+              </tr>
+              <tr>
+                <td><strong>SKU</strong></td>
+                <td><code>SKU</code>, <code>Codigo</code>, <code>EAN</code>, <code>Barcode</code></td>
+                <td class="mono">7790387014521</td>
+                <td>Clave única para lector de barras y actualizar sin duplicar. Si falta, se genera solo.</td>
+              </tr>
+              <tr>
+                <td><strong>Categoría</strong></td>
+                <td><code>Categoria</code>, <code>Rubro</code>, <code>Familia</code>, <code>Seccion</code></td>
+                <td><code>Bebidas</code> o <code>Cortes</code></td>
+                <td>Crea automáticamente los botones de filtro en Mostrador.</td>
+              </tr>
+              <tr>
+                <td><strong>Costo</strong></td>
+                <td><code>Costo</code>, <code>Precio Costo</code>, <code>Compra</code></td>
+                <td class="mono">$ 4.300,00</td>
+                <td>Necesario para calcular margen real y activar el Guardián de Margen.</td>
+              </tr>
+              <tr>
+                <td><strong>Precio</strong></td>
+                <td><code>Precio</code>, <code>Precio Venta</code>, <code>PVP</code>, <code>Lista</code></td>
+                <td class="mono">$ 6.600</td>
+                <td>Si viene vacío, ComercioIA lo calcula automáticamente desde el Costo + Margen %.</td>
+              </tr>
+              <tr>
+                <td><strong>Stock</strong></td>
+                <td><code>Stock</code>, <code>Cantidad</code>, <code>Existencia</code></td>
+                <td class="mono">35</td>
+                <td>Se descuenta automático con cada venta en Mostrador.</td>
+              </tr>
+              <tr>
+                <td><strong>PorPeso</strong></td>
+                <td><code>PorPeso</code>, <code>Balanza</code>, <code>Kg</code></td>
+                <td><code>SI</code> / <code>NO</code></td>
+                <td>Si ponés <code>SI</code>, en Mostrador abre el selector de gramos/kilos.</td>
+              </tr>
+              <tr>
+                <td><strong>Variantes</strong></td>
+                <td><code>Variantes</code>, <code>Talles</code>, <code>Color</code></td>
+                <td><code>S|M|L|XL</code> o <code>Lucas|Mati</code></td>
+                <td>Separadas por <code>|</code> o <code>,</code>. Ideal para talles de ropa o nombre del barbero.</td>
+              </tr>
+              <tr>
+                <td><strong>Vencimiento</strong></td>
+                <td><code>Vencimiento</code>, <code>Vence</code></td>
+                <td class="mono">2027-06-15</td>
+                <td>Formato <code>AAAA-MM-DD</code>. Activa alertas y promos Anti-Vencimiento.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-emerald">
+          <strong>Truco para actualizar precios cada semana sin esfuerzo:</strong> cuando tu proveedor te manda un Excel con nuevos precios, subilo en <strong>Stock &amp; OCR → Importar Excel / CSV</strong> en modo <em>"Sumar nuevos y actualizar existentes por SKU"</em>. En 3 segundos actualizás 500 o 2.000 artículos sin perder tus ventas, tus promociones ni tus clientes. Y si querés guardar copia de seguridad, tocá <strong>"Exportar Excel"</strong>.
+        </div>
+      </section>
+
+      <!-- SECTION 4: 5-DAY ROADMAP CHECKLIST -->
+      <section id="roadmap" class="guide-sec searchable-sec">
+        <div class="sec-kicker">04 · Plan de implementación</div>
+        <h2>Roadmap en 5 días para dominar ComercioIA</h2>
+        <p>Tildá cada paso a medida que lo completás (tu progreso queda guardado automáticamente en este dispositivo).</p>
+
+        <div class="day-block">
+          <div class="day-head"><span class="tag tag-emerald">Día 1</span><strong>Catálogo inicial y primeras ventas</strong></div>
+          <label class="check-item"><input type="checkbox" data-check="d1_1" /><span>Elegí tu rubro arriba a la izquierda (o instalá la PWA en tu celular/PC).</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d1_2" /><span>Descargá la plantilla Excel o subí tu lista actual en <strong>Stock &amp; OCR → Importar Excel / CSV</strong> (o probá el botón de 1.500 productos).</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d1_3" /><span>Hacé 2 ventas de prueba en <strong>Mostrador</strong> usando efectivo (con cálculo de vuelto) y QR Mercado Pago.</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d1_4" /><span>Enviá un comprobante de prueba por WhatsApp o probá la impresión en ticket térmico 80 mm.</span></label>
+        </div>
+
+        <div class="day-block">
+          <div class="day-head"><span class="tag tag-promo">Día 2</span><strong>Promociones automáticas y Guardián de Margen</strong></div>
+          <label class="check-item"><input type="checkbox" data-check="d2_1" /><span>Entrá a <strong>Promociones IA</strong> y revisá el Radar IA (Anti-Vencimiento, Anti-Clavo y Combos).</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d2_2" /><span>Creá tu primera promoción (ej. 10% OFF en efectivo o 2da unidad al 50%) verificando que el <strong>Guardián de Margen</strong> esté en verde.</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d2_3" /><span>Tocá <strong>"Flyer &amp; WhatsApp"</strong> en una promo activa y descargá la imagen PNG lista para tus Estados.</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d2_4" /><span>Comprobá en Mostrador cómo el Copiloto de Upsell avisa cuando falta 1 unidad para activar la promo.</span></label>
+        </div>
+
+        <div class="day-block">
+          <div class="day-head"><span class="tag tag-amber">Día 3</span><strong>Compras por foto (OCR IA) y control de inflación</strong></div>
+          <label class="check-item"><input type="checkbox" data-check="d3_1" /><span>En <strong>Stock &amp; OCR</strong>, probá el escáner con una factura o remito de proveedor para detectar aumentos ocultos.</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d3_2" /><span>Aplicá los nuevos costos y precios sugeridos en 1 clic sin perder margen.</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d3_3" /><span>Probá el botón <strong>"Pedido WhatsApp"</strong> para armar la reposición de tus artículos en stock crítico.</span></label>
+        </div>
+
+        <div class="day-block">
+          <div class="day-head"><span class="tag tag-neutral">Día 4</span><strong>Cierre ciego de caja y libreta de fiados</strong></div>
+          <label class="check-item"><input type="checkbox" data-check="d4_1" /><span>Cargá tus clientes habituales en <strong>Caja &amp; Fiados</strong> definiendo su límite de cuenta corriente.</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d4_2" /><span>Registrá un gasto del día (ej. bolsas, insumos, flete) para que se descuente del efectivo esperado.</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d4_3" /><span>Al terminar el turno, hacé el <strong>Arqueo Ciego</strong> ingresando el efectivo contado en el cajón.</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d4_4" /><span>Exportá el CSV de ventas para tu contador o control mensual.</span></label>
+        </div>
+
+        <div class="day-block">
+          <div class="day-head"><span class="tag tag-emerald">Día 5</span><strong>Copiloto IA, Catálogo Express y Respaldo</strong></div>
+          <label class="check-item"><input type="checkbox" data-check="d5_1" /><span>Preguntale al <strong>Copiloto IA</strong> cuánto ganaste limpio hoy y qué productos tienen margen bajo.</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d5_2" /><span>Entrá a <strong>Catálogo &amp; Club</strong>, copiá el link de tu tienda express sin comisión y probá reactivar un cliente inactivo por WhatsApp.</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d5_3" /><span>Descargá tu respaldo semanal tocando <strong>"Exportar Excel"</strong> en Stock &amp; OCR.</span></label>
+        </div>
+      </section>
+
+      <!-- SECTION 5: 6 TABS + SHORTCUTS -->
+      <section id="pestanas" class="guide-sec searchable-sec">
+        <div class="sec-kicker">05 · Mapa de la app</div>
+        <h2>Qué hace cada una de las 6 pestañas (y atajos de mostrador)</h2>
+        <div class="cards-2">
+          <div class="mini-box">
+            <strong>1. Mostrador (POS Rápido)</strong>
+            <p>Tu pantalla de trabajo diario. Buscador instantáneo por nombre o SKU, filtros por rubro, lectura con cámara/lector USB, promos automáticas, upsell y cobro en segundos.</p>
+          </div>
+          <div class="mini-box">
+            <strong>2. Stock &amp; OCR</strong>
+            <p>Tu depósito inteligente. Carga masiva por Excel/CSV, exportación a Excel, lectura de facturas por foto con alertas de suba, actualización masiva % por inflación y pausa de agotados.</p>
+          </div>
+          <div class="mini-box">
+            <strong>3. Promociones IA</strong>
+            <p>Motor de ofertas (2x1, 3x2, 2da al %, combos, horarios, efectivo, cupones), Radar IA de oportunidades, Guardián de Margen y generador de Flyers PNG 1080×1350.</p>
+          </div>
+          <div class="mini-box">
+            <strong>4. Caja &amp; Fiados</strong>
+            <p>Control de efectivo, QR, transferencias y gastos del turno. Arqueo Ciego para auditar cajeros, historial de tickets y cuentas corrientes con cobro directo por WhatsApp.</p>
+          </div>
+          <div class="mini-box">
+            <strong>5. Copiloto IA</strong>
+            <p>Tu gerente virtual. Responde preguntas sobre ganancia neta, márgenes, quiebres de stock y anomalías usando tus datos reales al instante.</p>
+          </div>
+          <div class="mini-box">
+            <strong>6. Catálogo &amp; Club</strong>
+            <p>Micro-tienda online sincronizada con tu stock (0% comisión) para recibir pedidos directo en Mostrador + Club de puntos por DNI para fidelizar clientes.</p>
+          </div>
+        </div>
+
+        <h3>Atajos de teclado en Mostrador (para atender sin soltar el lector)</h3>
+        <div class="guide-table-wrap">
+          <table class="guide-table">
+            <thead><tr><th>Tecla</th><th>Acción inmediata</th></tr></thead>
+            <tbody>
+              <tr><td class="mono"><strong>F2</strong></td><td>Enfoca el buscador / lector de código de barras.</td></tr>
+              <tr><td class="mono"><strong>Enter</strong></td><td>Agrega directo al ticket el SKU escaneado o el primer producto coincidente.</td></tr>
+              <tr><td class="mono"><strong>F4</strong></td><td>Limpia el ticket en curso para arrancar de cero.</td></tr>
+              <tr><td class="mono"><strong>F8</strong></td><td>Cambia el medio de pago a Fiado (Cuenta Corriente) y abre el cobro.</td></tr>
+              <tr><td class="mono"><strong>F10</strong></td><td>Abre el modal de cobro final con billetes argentinos a la vista.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 6: BARBERÍA & MULTI-RUBRO -->
+      <section id="rubros-barberia" class="guide-sec searchable-sec">
+        <div class="sec-kicker">06 · Adaptado a tu negocio</div>
+        <h2>Cómo aprovechar ComercioIA según tu rubro (incluye Barbería)</h2>
+        <p>ComercioIA no es solo para almacenes: su motor de variantes, balanza, combos y fidelización se adapta a comercios físicos y negocios de servicios con venta de productos.</p>
+
+        <div class="callout callout-promo">
+          <strong>Guía rápida para Barberías &amp; Peluquerías (<a href="app.html?rubro=barberia" style="text-decoration:underline;">Abrir demo Barbería →</a>):</strong><br/>
+          • <strong>Servicios con selector de barbero:</strong> cargá <em>Corte Clásico / Fade</em>, <em>Corte + Barba</em> o <em>Claritos</em> usando la columna <code>Variantes</code> con el nombre de cada barbero (<code>Barbero: Lucas|Barbero: Mati|Barbero: Santi</code>). Al cobrar, tocás quién atendió y queda registrado en el ticket.<br/>
+          • <strong>Reventa con stock real (donde crece tu ganancia):</strong> cargá ceras, pomadas, aceites para barba, shampoos y bebidas de barra con su costo y stock mínimo para que la app te avise antes de quedarte sin productos.<br/>
+          • <strong>Combos que suben el ticket promedio:</strong> activá el <em>Pack Look Completo (Corte + Barba + Cera Mate)</em> y dejá que Mostrador te avise automáticamente cuando un cliente carga el corte para ofrecerle la cera con descuento.<br/>
+          • <strong>Llená horas muertas + recuperá clientes a los 30 días:</strong> creá una promo de franja horaria (ej. 10 a 14 hs) y usá <strong>Catálogo &amp; Club</strong> para mandar un WhatsApp automático con cupón a los clientes que no vuelven hace más de 30 días.
+        </div>
+
+        <div class="cards-2">
+          <div class="mini-box">
+            <strong>Almacén, Kiosco &amp; Autoservicio</strong>
+            <p>Lector USB/cámara, 3x2 en bebidas, combos previa, vencimientos de lácteos con alertas Anti-Vencimiento y libreta digital de fiados.</p>
+          </div>
+          <div class="mini-box">
+            <strong>Indumentaria &amp; Calzado</strong>
+            <p>Control de talles/colores en <code>Variantes</code>, 2da prenda al 50%, combos de look completo, señas en cuenta corriente y liquidación Anti-Clavo de temporada.</p>
+          </div>
+          <div class="mini-box">
+            <strong>Dietética, Fiambrería &amp; Verdulería</strong>
+            <p>Activá <code>PorPeso = SI</code> en el Excel para vender por gramos/kg, descuentos por volumen (+1 kg) y alertas de vencimientos cortos.</p>
+          </div>
+          <div class="mini-box">
+            <strong>Ferretería, Bazar &amp; Pet Shop</strong>
+            <p>Carga de listas de 2.000+ códigos desde Excel del distribuidor, kits combinados, cuenta corriente para contratistas y ajuste rápido % por inflación.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: COPYABLE PROMPTS -->
+      <section id="prompts" class="guide-sec searchable-sec">
+        <div class="sec-kicker">07 · Copiloto IA</div>
+        <h2>Consultas listas para copiar y pegar en el Copiloto IA</h2>
+        <p>Abrí la pestaña <strong>Copiloto IA</strong> y pegá cualquiera de estas preguntas para obtener respuestas inmediatas basadas en tus números reales:</p>
+
+        <div class="cards-2">
+          <div class="prompt-card">
+            <div>
+              <strong>Rentabilidad neta del día</strong>
+              <div class="prompt-text" id="pr1">¿Cuánto gané limpio hoy después de gastos y qué productos me están dejando menos margen?</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm copy-prompt" data-target="pr1">Copiar consulta</button>
+          </div>
+          <div class="prompt-card">
+            <div>
+              <strong>Qué promoción lanzar ahora</strong>
+              <div class="prompt-text" id="pr2">¿Qué promoción me conviene lanzar esta semana para mover stock parado o productos próximos a vencer sin perder plata?</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm copy-prompt" data-target="pr2">Copiar consulta</button>
+          </div>
+          <div class="prompt-card">
+            <div>
+              <strong>Reposición y quiebre de stock</strong>
+              <div class="prompt-text" id="pr3">¿Qué productos tengo que reponer urgente y para cuántos días de venta me alcanza el stock actual?</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm copy-prompt" data-target="pr3">Copiar consulta</button>
+          </div>
+          <div class="prompt-card">
+            <div>
+              <strong>Control de fiados / cuentas corrientes</strong>
+              <div class="prompt-text" id="pr4">¿Quién me debe fiado hoy y qué clientes están cerca de su límite de crédito?</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm copy-prompt" data-target="pr4">Copiar consulta</button>
+          </div>
+          <div class="prompt-card">
+            <div>
+              <strong>Arqueo y medios de pago</strong>
+              <div class="prompt-text" id="pr5">¿Cuánto efectivo debería tener en la caja ahora mismo y cuánto entró por QR Mercado Pago y transferencias?</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm copy-prompt" data-target="pr5">Copiar consulta</button>
+          </div>
+          <div class="prompt-card">
+            <div>
+              <strong>Resumen ejecutivo para el dueño</strong>
+              <div class="prompt-text" id="pr6">Dame un resumen general de cómo viene el comercio hoy: facturación, ticket promedio, top productos y capital en stock.</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm copy-prompt" data-target="pr6">Copiar consulta</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 8: PRICING & MERCADO PAGO -->
+      <section id="planes" class="guide-sec searchable-sec">
+        <div class="sec-kicker">08 · Suscripción</div>
+        <h2>Planes, 5 días gratis y pago con Mercado Pago</h2>
+        <p>Empezás con <strong>5 días de prueba gratuita sin cargar tarjeta</strong>. Si decidís continuar, abonás en pesos argentinos vía Mercado Pago convertido al dólar oficial del día, sin cobros por factura emitida ni API keys aparte.</p>
+
+        <div class="cards-3">
+          <div class="mini-box">
+            <span class="tag tag-neutral">Flexible</span>
+            <h3>Plan Mensual · USD 20/mes</h3>
+            <p>1 local, caja offline, miles de productos por Excel, OCR de facturas, promociones IA, fiados, Copiloto y Catálogo Express.</p>
+          </div>
+          <div class="mini-box" style="border-color:var(--accent-emerald);">
+            <span class="tag tag-promo">Más elegido · Ahorrás USD 10</span>
+            <h3>Pack Trimestral · USD 50</h3>
+            <p>3 meses completos (USD 16,67/mes), hasta 3 cajas/usuarios, Flyers PNG ilimitados, Club de puntos y soporte prioritario WhatsApp.</p>
+          </div>
+          <div class="mini-box">
+            <span class="tag tag-emerald">Cadenas</span>
+            <h3>Multi-Sucursal · USD 39/mes</h3>
+            <p>Hasta 3 sucursales conectadas con stock, precios y promociones centralizadas, traslados y reportes por local.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 9: TROUBLESHOOTING -->
+      <section id="problemas" class="guide-sec searchable-sec">
+        <div class="sec-kicker">09 · Soporte inmediato</div>
+        <h2>¿Qué hago si...? (Respuestas rápidas)</h2>
+        <div class="guide-table-wrap">
+          <table class="guide-table">
+            <thead>
+              <tr><th>Situación</th><th>Solución en 10 segundos</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Se cortó internet en el local</strong></td>
+                <td>Seguí vendiendo normal en Mostrador. La PWA funciona 100% offline y guarda ventas y stock en IndexedDB sin perder nada.</td>
+              </tr>
+              <tr>
+                <td><strong>Mi Excel no reconoció alguna columna</strong></td>
+                <td>En la pantalla de vista previa de <strong>Importar Excel / CSV</strong>, desplegá el selector de esa columna y elegila manualmente antes de confirmar.</td>
+              </tr>
+              <tr>
+                <td><strong>El archivo CSV aparece todo junto en una columna</strong></td>
+                <td>ComercioIA detecta automáticamente <code>;</code>, <code>,</code> y tabulaciones. Verificá que la primera fila tenga los nombres de las columnas y no filas vacías arriba.</td>
+              </tr>
+              <tr>
+                <td><strong>Subí 3.000 productos y quiero buscar rápido</strong></td>
+                <td>Apretá <code>F2</code> en Mostrador y escribí cualquier parte del nombre o escaneá el código de barras con tu lector USB: el índice SKU busca en milisegundos.</td>
+              </tr>
+              <tr>
+                <td><strong>Un producto se quedó sin stock hoy</strong></td>
+                <td>En <strong>Stock &amp; OCR</strong> tocá <strong>"Pausar"</strong> en ese artículo. Queda bloqueado en Mostrador y se oculta del Catálogo Express hasta que lo repongas.</td>
+              </tr>
+              <tr>
+                <td><strong>El Arqueo Ciego dio faltante</strong></td>
+                <td>Revisá si se pagó algún flete o insumo con plata del cajón sin cargarlo en <strong>Caja &amp; Fiados → + Registrar gasto</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>Quiero pasar mis productos a otra PC</strong></td>
+                <td>Tocá <strong>"Exportar Excel"</strong> en la PC actual y subí ese archivo en la nueva PC desde <strong>"Importar Excel / CSV"</strong> (o activá la sincronización en la nube de tu cuenta).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 10: GLOSSARY -->
+      <section id="glosario" class="guide-sec searchable-sec">
+        <div class="sec-kicker">10 · Referencia rápida</div>
+        <h2>Glosario comercial rápido</h2>
+        <div class="cards-2">
+          <div class="mini-box"><strong>SKU / EAN-13</strong><p>Código único de cada producto (el código de barras del envase o un código interno como <code>SRV-001</code> en barbería).</p></div>
+          <div class="mini-box"><strong>Margen Neto vs. Markup</strong><p>Markup es cuánto le sumás al costo; <strong>Margen Neto</strong> es qué porcentaje del precio final te queda limpio después de pagar costo y comisiones de cobro.</p></div>
+          <div class="mini-box"><strong>Arqueo Ciego</strong><p>Cierre de caja donde el cajero declara el efectivo contado sin ver cuánto espera el sistema, evitando errores y desvíos.</p></div>
+          <div class="mini-box"><strong>Stock Anti-Clavo</strong><p>Mercadería que lleva más de 30 días sin venderse e inmoviliza tu capital. El Radar IA propone promos para convertirla en efectivo rápido.</p></div>
+          <div class="mini-box"><strong>IndexedDB</strong><p>Base de datos local de alta capacidad dentro de tu navegador que permite guardar miles de productos y vender sin internet.</p></div>
+          <div class="mini-box"><strong>PWA (Progressive Web App)</strong><p>Aplicación web que se instala en tu celular o PC como una app nativa, ocupa casi cero espacio y se actualiza sola.</p></div>
+        </div>
+
+        <div class="callout callout-emerald" style="margin-top:22px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:1.05rem;">¿Listo para cargar tu catálogo y probar ComercioIA?</strong><br/>
+            Probá ahora con tu propio Excel o con los 5 rubros precargados (incluyendo Barbería).
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="app.html#stock" class="btn btn-primary">Importar mi Excel ahora →</a>
+            <a href="app.html?rubro=barberia" class="btn btn-ink">Probar demo Barbería</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="guideToast" class="toast" style="position:fixed;right:20px;bottom:24px;z-index:90;background:var(--bg-ink);color:var(--text-on-ink);padding:11px 16px;border-radius:10px;font-size:0.86rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity 200ms;"></div>
+
+  <script>
+    (function () {
+      const CHECK_KEY = 'comercioia_guia_checks_v1';
+      const THEME_KEY = 'comercioia_theme_v1';
+
+      function showToast(msg) {
+        const t = document.getElementById('guideToast');
+        if (!t) return;
+        t.textContent = msg;
+        t.style.opacity = '1';
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { t.style.opacity = '0'; }, 2400);
+      }
+
+      // Theme sync with app.html
+      const themeBtn = document.getElementById('guideThemeBtn');
+      function syncThemeBtn() {
+        const dark = document.documentElement.getAttribute('data-theme') === 'counter';
+        if (themeBtn) themeBtn.textContent = dark ? 'Modo Claro' : 'Modo Oscuro';
+      }
+      if (localStorage.getItem(THEME_KEY) === 'counter') {
+        document.documentElement.setAttribute('data-theme', 'counter');
+      }
+      syncThemeBtn();
+      themeBtn?.addEventListener('click', () => {
+        const dark = document.documentElement.getAttribute('data-theme') === 'counter';
+        if (dark) {
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.setItem(THEME_KEY, 'light');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'counter');
+          localStorage.setItem(THEME_KEY, 'counter');
+        }
+        syncThemeBtn();
+      });
+
+      // Interactive Checklist Progress
+      const boxes = Array.from(document.querySelectorAll('input[data-check]'));
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}'); } catch (e) {}
+
+      function updateProgress() {
+        let done = 0;
+        boxes.forEach(cb => {
+          const item = cb.closest('.check-item');
+          if (cb.checked) { done++; item?.classList.add('done'); }
+          else { item?.classList.remove('done'); }
+        });
+        const pct = boxes.length ? Math.round((done / boxes.length) * 100) : 0;
+        document.getElementById('prog-pct').textContent = pct + '%';
+        document.getElementById('prog-fill').style.width = pct + '%';
+        document.getElementById('prog-count').textContent = `${done} de ${boxes.length} pasos completados`;
+      }
+
+      boxes.forEach(cb => {
+        cb.checked = Boolean(saved[cb.dataset.check]);
+        cb.addEventListener('change', () => {
+          saved[cb.dataset.check] = cb.checked;
+          try { localStorage.setItem(CHECK_KEY, JSON.stringify(saved)); } catch (e) {}
+          updateProgress();
+        });
+      });
+      updateProgress();
+
+      // Live Search inside Guide
+      const searchInput = document.getElementById('help-search');
+      const secs = Array.from(document.querySelectorAll('.searchable-sec'));
+      const emptyBox = document.getElementById('search-empty');
+      searchInput?.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        let visibleCount = 0;
+        secs.forEach(sec => {
+          const txt = sec.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const match = !q || txt.includes(q);
+          sec.classList.toggle('hidden-search', !match);
+          if (match) visibleCount++;
+        });
+        emptyBox.style.display = visibleCount === 0 ? 'block' : 'none';
+      });
+
+      // Copy Prompt Buttons
+      document.querySelectorAll('.copy-prompt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const el = document.getElementById(btn.dataset.target);
+          if (!el) return;
+          navigator.clipboard?.writeText(el.textContent.trim()).catch(() => {});
+          showToast('Consulta copiada — pegala en el Copiloto IA');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
