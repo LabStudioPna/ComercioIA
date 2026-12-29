@@ -12,37 +12,41 @@
   const fmtQty = window.ComercioPresets.formatQty;
   const PromoEngine = window.ComercioPromoEngine;
   const AI = window.ComercioAI;
+  const Excel = window.ComercioExcel;
 
-  let state = loadState();
+  let state = window.ComercioPresets.clonePreset('almacen');
+  let skuIndex = new Map();
   let ui = {
     activeTab: 'pos',
     posCategory: 'ALL',
     posQuery: '',
+    posLimit: 48,
     stockQuery: '',
+    stockPage: 1,
+    stockPageSize: 50,
     cart: [],
     paymentMethod: 'efectivo',
     couponCode: '',
     lastOcrResult: null,
+    excelDraft: null,
     pendingOrders: [],
     chatHistory: []
   };
 
-  /* -------------------- Persistence -------------------- */
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.products)) return parsed;
-      }
-    } catch (e) { /* fallback */ }
-    return window.ComercioPresets.clonePreset('almacen');
+  function rebuildIndexes() {
+    skuIndex = new Map();
+    const catSet = new Set(state.categories || []);
+    (state.products || []).forEach(p => {
+      if (p.sku) skuIndex.set(String(p.sku).toLowerCase(), p);
+      if (p.category) catSet.add(p.category);
+    });
+    state.categories = Array.from(catSet);
   }
 
+  /* -------------------- Persistence (IndexedDB + localStorage fallback) -------------------- */
   function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) { /* quota fallback */ }
+    rebuildIndexes();
+    Excel.dbSaveState(state).catch(() => {});
   }
 
   function toast(msg) {
@@ -71,7 +75,11 @@
   }
 
   /* -------------------- Initialization -------------------- */
-  function init() {
+  async function init() {
+    // Load persisted state from IndexedDB (supports 10,000+ SKUs offline)
+    const saved = await Excel.dbLoadState();
+    if (saved) state = saved;
+
     // Restore Counter Mode theme
     if (localStorage.getItem(THEME_KEY) === 'counter') {
       document.documentElement.setAttribute('data-theme', 'counter');
@@ -86,6 +94,8 @@
       saveState();
     }
 
+    rebuildIndexes();
+
     const presetSelect = document.getElementById('presetSelect');
     if (presetSelect) {
       presetSelect.value = state.id || 'almacen';
@@ -93,6 +103,8 @@
         state = window.ComercioPresets.clonePreset(e.target.value);
         ui.cart = [];
         ui.posCategory = 'ALL';
+        ui.posLimit = 48;
+        ui.stockPage = 1;
         ui.lastOcrResult = null;
         ui.pendingOrders = [];
         ui.chatHistory = [];
@@ -182,16 +194,19 @@
       });
     });
 
-    // POS Search & Barcode Enter (USB scanner wedge ready!)
+    // POS Search & Barcode Enter (O(1) SKU lookup for 10,000+ products!)
     const posSearch = document.getElementById('posSearch');
+    let posSearchTimer = null;
     posSearch?.addEventListener('input', (e) => {
       ui.posQuery = e.target.value;
-      renderPosProducts();
+      ui.posLimit = 48;
+      clearTimeout(posSearchTimer);
+      posSearchTimer = setTimeout(() => renderPosProducts(), 80);
     });
     posSearch?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && ui.posQuery.trim()) {
         const q = ui.posQuery.trim().toLowerCase();
-        const exact = state.products.find(p => p.sku.toLowerCase() === q)
+        const exact = skuIndex.get(q)
           || state.products.find(p => p.name.toLowerCase().includes(q) && !p.paused && p.stock > 0);
         if (exact) {
           handleProductClick(exact.id);
@@ -206,7 +221,7 @@
     document.getElementById('scanCameraBtn')?.addEventListener('click', () => {
       const avail = state.products.filter(p => !p.paused && p.stock > 0 && !p.byWeight);
       if (!avail.length) return;
-      const pick = avail[Math.floor(Math.random() * avail.length)];
+      const pick = avail[Math.floor(Math.random() * Math.min(avail.length, 40))];
       addToCart(pick.id, 1);
       toast(`Escaneado [${pick.sku}]: ${pick.name}`);
     });
@@ -253,11 +268,25 @@
       else if (e.key === 'F10') { e.preventDefault(); openCheckoutModal(); }
     });
 
-    // Stock tab actions
+    // Stock tab actions (Excel + OCR + CRUD)
+    let stockSearchTimer = null;
     document.getElementById('stockFilterInput')?.addEventListener('input', (e) => {
       ui.stockQuery = e.target.value;
-      renderStockTab();
+      ui.stockPage = 1;
+      clearTimeout(stockSearchTimer);
+      stockSearchTimer = setTimeout(() => renderStockTab(), 100);
     });
+    document.getElementById('openExcelImportBtn')?.addEventListener('click', () => openExcelImportModal());
+    document.getElementById('openExcelImportBtn2')?.addEventListener('click', () => openExcelImportModal());
+    document.getElementById('downloadTemplateBtn')?.addEventListener('click', () => {
+      const ext = Excel.downloadTemplate();
+      toast(`Plantilla .${ext} descargada — pegá tus productos y subila`);
+    });
+    document.getElementById('exportExcelBtn')?.addEventListener('click', () => {
+      const ext = Excel.exportInventoryExcel(state.products, state.storeName);
+      toast(`Inventario completo (${state.products.length} SKUs) exportado a .${ext}`);
+    });
+    document.getElementById('load1500DemoBtn')?.addEventListener('click', () => load1500DemoCatalog());
     document.getElementById('demoOcrBtn')?.addEventListener('click', () => runInvoiceOcr(null));
     document.getElementById('invoiceFileInput')?.addEventListener('change', (e) => {
       const f = e.target.files?.[0];
@@ -368,15 +397,18 @@
   function renderPosCategories() {
     const container = document.getElementById('posCategoryPills');
     if (!container) return;
-    const cats = ['ALL', ...state.categories];
+    const counts = { ALL: state.products.length };
+    state.products.forEach(p => { counts[p.category] = (counts[p.category] || 0) + 1; });
+    const cats = ['ALL', ...state.categories.filter(c => counts[c] > 0)];
     container.innerHTML = cats.map(c => `
       <button type="button" class="cat-pill ${ui.posCategory === c ? 'active' : ''}" data-cat="${escapeHtml(c)}">
-        ${c === 'ALL' ? 'Todos' : escapeHtml(c)}
+        ${c === 'ALL' ? `Todos (${counts.ALL})` : `${escapeHtml(c)} (${counts[c]})`}
       </button>
     `).join('');
     container.querySelectorAll('.cat-pill').forEach(btn => {
       btn.addEventListener('click', () => {
         ui.posCategory = btn.dataset.cat;
+        ui.posLimit = 48;
         renderPosCategories();
         renderPosProducts();
       });
@@ -404,6 +436,7 @@
 
   function renderPosProducts() {
     const grid = document.getElementById('posProductGrid');
+    const pager = document.getElementById('posGridPager');
     if (!grid) return;
     const q = ui.posQuery.trim().toLowerCase();
     const list = state.products.filter(p => {
@@ -414,10 +447,12 @@
 
     if (!list.length) {
       grid.innerHTML = `<div class="panel-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">No se encontraron productos para "${escapeHtml(ui.posQuery)}".</div>`;
+      if (pager) pager.innerHTML = '';
       return;
     }
 
-    grid.innerHTML = list.map(p => {
+    const visible = list.slice(0, ui.posLimit);
+    grid.innerHTML = visible.map(p => {
       const promoTag = getPromoTagForProduct(p);
       const isOut = p.stock <= 0;
       const isLow = p.stock <= p.minStock;
@@ -447,6 +482,30 @@
     grid.querySelectorAll('.prod-tile').forEach(btn => {
       btn.addEventListener('click', () => handleProductClick(btn.dataset.prodId));
     });
+
+    if (pager) {
+      if (list.length > visible.length) {
+        pager.style.display = 'flex';
+        pager.innerHTML = `
+          <span>Mostrando <strong class="mono">${visible.length}</strong> de <strong class="mono">${list.length.toLocaleString('es-AR')}</strong> productos · Tip: usá el buscador o lector de barras (F2) para ir directo</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="posLoadMoreBtn" class="btn btn-secondary btn-sm">Mostrar 48 más</button>
+            <button type="button" id="posLoad200Btn" class="btn btn-ghost btn-sm">+200</button>
+          </div>
+        `;
+        document.getElementById('posLoadMoreBtn')?.addEventListener('click', () => {
+          ui.posLimit += 48;
+          renderPosProducts();
+        });
+        document.getElementById('posLoad200Btn')?.addEventListener('click', () => {
+          ui.posLimit += 200;
+          renderPosProducts();
+        });
+      } else {
+        pager.style.display = list.length > 24 ? 'flex' : 'none';
+        pager.innerHTML = list.length > 24 ? `<span>Mostrando los ${list.length.toLocaleString('es-AR')} productos de esta vista.</span>` : '';
+      }
+    }
   }
 
   function handleProductClick(productId) {
@@ -978,25 +1037,31 @@
     renderOcrResult();
     const tbody = document.getElementById('stockTableBody');
     const summaryEl = document.getElementById('stockSummaryTags');
+    const pagerEl = document.getElementById('stockTablePager');
     if (!tbody) return;
 
     const totalCapital = state.products.reduce((s, p) => s + p.stock * p.cost, 0);
     const lowCount = state.products.filter(p => p.stock <= p.minStock).length;
     if (summaryEl) {
       summaryEl.innerHTML = `
-        <span class="tag tag-neutral">${state.products.length} SKUs</span>
+        <span class="tag tag-neutral">${state.products.length.toLocaleString('es-AR')} SKUs</span>
         <span class="tag tag-emerald">Capital en stock: ${fmt(totalCapital)}</span>
-        ${lowCount > 0 ? `<span class="tag tag-danger">${lowCount} bajo mínimo</span>` : ''}
+        ${lowCount > 0 ? `<span class="tag tag-danger">${lowCount.toLocaleString('es-AR')} bajo mínimo</span>` : ''}
       `;
     }
 
     const q = ui.stockQuery.trim().toLowerCase();
     const list = state.products.filter(p =>
-      !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.supplier || '').toLowerCase().includes(q)
+      !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || (p.supplier || '').toLowerCase().includes(q)
     );
 
+    const totalPages = Math.max(1, Math.ceil(list.length / ui.stockPageSize));
+    if (ui.stockPage > totalPages) ui.stockPage = totalPages;
+    const startIdx = (ui.stockPage - 1) * ui.stockPageSize;
+    const pageSlice = list.slice(startIdx, startIdx + ui.stockPageSize);
+
     const today = new Date();
-    tbody.innerHTML = list.map(p => {
+    tbody.innerHTML = pageSlice.map(p => {
       const marginPct = p.price > 0 ? ((p.price - p.cost) / p.price) * 100 : 0;
       const daysCover = p.dailyAvg > 0 ? Math.floor(p.stock / p.dailyAvg) : 30;
       const expDays = p.expiry ? Math.ceil((new Date(p.expiry) - today) / 86400000) : null;
@@ -1031,6 +1096,25 @@
       `;
     }).join('');
 
+    if (pagerEl) {
+      const fromN = list.length ? startIdx + 1 : 0;
+      const toN = Math.min(list.length, startIdx + pageSlice.length);
+      pagerEl.innerHTML = `
+        <span>Mostrando <strong class="mono">${fromN}–${toN}</strong> de <strong class="mono">${list.length.toLocaleString('es-AR')}</strong> productos</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" id="stockPrevBtn" class="btn btn-secondary btn-sm" ${ui.stockPage <= 1 ? 'disabled' : ''}>← Anterior</button>
+          <span class="mono" style="font-weight:700;">Pág. ${ui.stockPage} / ${totalPages}</span>
+          <button type="button" id="stockNextBtn" class="btn btn-secondary btn-sm" ${ui.stockPage >= totalPages ? 'disabled' : ''}>Siguiente →</button>
+        </div>
+      `;
+      document.getElementById('stockPrevBtn')?.addEventListener('click', () => {
+        if (ui.stockPage > 1) { ui.stockPage--; renderStockTab(); }
+      });
+      document.getElementById('stockNextBtn')?.addEventListener('click', () => {
+        if (ui.stockPage < totalPages) { ui.stockPage++; renderStockTab(); }
+      });
+    }
+
     tbody.querySelectorAll('[data-edit-prod]').forEach(b => {
       b.addEventListener('click', () => openProductFormModal(b.dataset.editProd));
     });
@@ -1045,6 +1129,216 @@
         }
       });
     });
+  }
+
+  /* -------------------- Excel / CSV Bulk Importer (1,000 - 10,000+ SKUs) -------------------- */
+  function openExcelImportModal() {
+    ui.excelDraft = null;
+    renderExcelModalBody();
+    openModal('excelModal');
+  }
+
+  function renderExcelModalBody() {
+    const body = document.getElementById('excelModalBody');
+    if (!body) return;
+
+    if (!ui.excelDraft) {
+      body.innerHTML = `
+        <div id="excelDropArea" class="excel-dropzone">
+          <div style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Arrastrá tu archivo Excel (.xlsx, .xls) o CSV aquí</div>
+          <p style="margin:0 0 14px;font-size:0.86rem;color:var(--text-secondary);">
+            Soporta miles de productos (1.000, 5.000, 10.000+ SKUs). Detectamos automáticamente tus columnas (SKU, Nombre, Rubro, Costo, Precio, Stock, Proveedor, Peso, Variantes) y se refleja en Mostrador con la misma estética.
+          </p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <label class="btn btn-primary" style="cursor:pointer;">
+              Elegir archivo Excel / CSV
+              <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv,.tsv,.ods" style="display:none;" />
+            </label>
+            <button type="button" id="modalDownloadTplBtn" class="btn btn-secondary">Descargar plantilla .xlsx</button>
+          </div>
+        </div>
+        <div class="panel-card" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg-canvas);">
+          <div>
+            <strong>¿Querés ver cómo rinde con miles de productos ahora mismo?</strong>
+            <div style="font-size:0.82rem;color:var(--text-secondary);">Generamos un catálogo masivo de 1.500 productos en 10 rubros para que pruebes la velocidad y estética.</div>
+          </div>
+          <button type="button" id="modalLoad1500Btn" class="btn btn-ink btn-sm">Cargar 1.500 productos de prueba</button>
+        </div>
+      `;
+
+      const handleFile = async (file) => {
+        if (!file) return;
+        try {
+          body.innerHTML = `<div class="panel-card" style="text-align:center;padding:30px;">⏳ Leyendo <strong>${escapeHtml(file.name)}</strong> y detectando columnas...</div>`;
+          const parsed = await Excel.parseSpreadsheetFile(file);
+          if (!parsed.rows.length) {
+            toast('El archivo no tiene filas de productos válidas');
+            ui.excelDraft = null;
+            renderExcelModalBody();
+            return;
+          }
+          ui.excelDraft = parsed;
+          renderExcelModalBody();
+        } catch (err) {
+          toast(err.message || 'Error al leer el archivo');
+          ui.excelDraft = null;
+          renderExcelModalBody();
+        }
+      };
+
+      document.getElementById('excelFileInput')?.addEventListener('change', (e) => handleFile(e.target.files?.[0]));
+      document.getElementById('modalDownloadTplBtn')?.addEventListener('click', () => {
+        const ext = Excel.downloadTemplate();
+        toast(`Plantilla .${ext} descargada`);
+      });
+      document.getElementById('modalLoad1500Btn')?.addEventListener('click', () => {
+        closeModal('excelModal');
+        load1500DemoCatalog();
+      });
+
+      const drop = document.getElementById('excelDropArea');
+      drop?.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('dragover'); });
+      drop?.addEventListener('dragleave', () => drop.classList.remove('dragover'));
+      drop?.addEventListener('drop', (e) => {
+        e.preventDefault();
+        drop.classList.remove('dragover');
+        handleFile(e.dataTransfer?.files?.[0]);
+      });
+      return;
+    }
+
+    // Step 2: Column mapping + preview
+    const d = ui.excelDraft;
+    const fields = [
+      { key: 'name', label: 'Nombre / Descripción *' },
+      { key: 'sku', label: 'Código / SKU' },
+      { key: 'category', label: 'Categoría / Rubro' },
+      { key: 'cost', label: 'Costo ($)' },
+      { key: 'price', label: 'Precio Venta ($)' },
+      { key: 'stock', label: 'Stock actual' },
+      { key: 'supplier', label: 'Proveedor' },
+      { key: 'byWeight', label: 'Por peso (SI/NO)' },
+      { key: 'variants', label: 'Variantes (S|M|L)' }
+    ];
+
+    const optsHtml = (selected) => `<option value="">— No usar —</option>` +
+      d.headers.map(h => `<option value="${escapeHtml(h)}" ${h === selected ? 'selected' : ''}>${escapeHtml(h)}</option>`).join('');
+
+    const previewRows = d.rows.slice(0, 5);
+    body.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span class="tag tag-emerald">${d.rows.length.toLocaleString('es-AR')} filas detectadas</span>
+          <strong style="margin-left:6px;">${escapeHtml(d.fileName)}</strong>
+        </div>
+        <button type="button" id="excelPickOtherBtn" class="btn btn-ghost btn-sm">Cambiar archivo</button>
+      </div>
+
+      <div style="font-size:0.8rem;font-weight:700;color:var(--text-secondary);">Confirmá el mapeo de columnas (auto-detectado):</div>
+      <div class="mapping-grid">
+        ${fields.map(f => `
+          <div class="form-field">
+            <label>${f.label}</label>
+            <select class="select" data-map-field="${f.key}">${optsHtml(d.mapping[f.key])}</select>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="form-grid" style="margin:12px 0;padding:12px;border-radius:12px;background:var(--bg-canvas);">
+        <div class="form-field">
+          <label for="excelImportMode">Modo de carga</label>
+          <select id="excelImportMode" class="select">
+            <option value="merge">Sumar nuevos y actualizar existentes por SKU</option>
+            <option value="replace">Reemplazar todo el catálogo actual</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="excelDefaultMargin">Margen si falta Precio Venta (%)</label>
+          <input id="excelDefaultMargin" type="number" value="45" min="5" max="300" class="input mono" />
+        </div>
+      </div>
+
+      <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:6px;">Vista previa (primeras 5 filas):</div>
+      <div class="table-wrap" style="max-height:175px;border:1px solid var(--border-subtle);border-radius:10px;margin-bottom:14px;">
+        <table class="data-table">
+          <thead><tr>${d.headers.slice(0, 6).map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${previewRows.map(r => `<tr>${d.headers.slice(0, 6).map(h => `<td>${escapeHtml(r[h])}</td>`).join('')}</tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <button type="button" id="confirmExcelImportBtn" class="btn btn-primary btn-lg" style="width:100%;">
+        Importar ${d.rows.length.toLocaleString('es-AR')} productos a ComercioIA
+      </button>
+    `;
+
+    document.getElementById('excelPickOtherBtn')?.addEventListener('click', () => {
+      ui.excelDraft = null;
+      renderExcelModalBody();
+    });
+    body.querySelectorAll('[data-map-field]').forEach(sel => {
+      sel.addEventListener('change', () => {
+        d.mapping[sel.dataset.mapField] = sel.value;
+      });
+    });
+    document.getElementById('confirmExcelImportBtn')?.addEventListener('click', () => {
+      const mode = document.getElementById('excelImportMode').value;
+      const defaultMarginPct = Number(document.getElementById('excelDefaultMargin').value) || 45;
+      if (!d.mapping.name) {
+        toast('Seleccioná cuál columna contiene el Nombre / Descripción del producto');
+        return;
+      }
+      const { products: imported, skipped } = Excel.buildProductsFromRows(d.rows, d.mapping, { defaultMarginPct });
+      if (!imported.length) {
+        toast('No se pudieron leer productos válidos. Revisá la columna Nombre.');
+        return;
+      }
+      mergeOrReplaceCatalog(imported, mode);
+      closeModal('excelModal');
+      ui.excelDraft = null;
+      toast(`¡Listo! ${imported.length.toLocaleString('es-AR')} productos cargados${skipped ? ` (${skipped} filas vacías omitidas)` : ''}.`);
+    });
+  }
+
+  function mergeOrReplaceCatalog(imported, mode) {
+    if (mode === 'replace') {
+      state.products = imported;
+      state.categories = Array.from(new Set(imported.map(p => p.category)));
+    } else {
+      const bySku = new Map(state.products.map(p => [String(p.sku).toLowerCase(), p]));
+      const toAdd = [];
+      imported.forEach(item => {
+        const key = String(item.sku).toLowerCase();
+        const existing = bySku.get(key);
+        if (existing) {
+          existing.name = item.name;
+          existing.category = item.category;
+          existing.cost = item.cost;
+          existing.price = item.price;
+          existing.stock = item.stock;
+          existing.supplier = item.supplier;
+        } else {
+          toAdd.push(item);
+          bySku.set(key, item);
+        }
+      });
+      state.products = [...toAdd, ...state.products];
+    }
+    ui.posCategory = 'ALL';
+    ui.posLimit = 48;
+    ui.stockPage = 1;
+    saveState();
+    renderAll();
+  }
+
+  function load1500DemoCatalog() {
+    const t0 = performance.now();
+    const bulk = Excel.generateLargeCatalog(1500);
+    mergeOrReplaceCatalog(bulk, 'merge');
+    const ms = Math.round(performance.now() - t0);
+    switchTab('pos');
+    toast(`¡1.500 productos agregados en ${ms} ms! Total: ${state.products.length.toLocaleString('es-AR')} SKUs listos en Mostrador.`);
   }
 
   function openProductFormModal(prodId) {

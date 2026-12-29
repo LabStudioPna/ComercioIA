@@ -92,6 +92,7 @@
 
             <div id="posCategoryPills" class="cat-pills"></div>
             <div id="posProductGrid" class="product-grid"></div>
+            <div id="posGridPager" class="grid-pager"></div>
           </div>
 
           <!-- Active Ticket -->
@@ -160,13 +161,31 @@
       <section id="view-stock" class="view-panel" role="tabpanel">
         <div class="section-head">
           <div>
-            <h1>Stock, Costos y Facturas de Proveedor IA</h1>
-            <p>Escaneá remitos o facturas mayoristas para detectar aumentos ocultos y actualizar tu stock en segundos.</p>
+            <h1>Stock, Excel Masivo y Facturas de Proveedor IA</h1>
+            <p>Importá miles de productos desde Excel/CSV en segundos o escaneá facturas mayoristas para actualizar costos.</p>
           </div>
           <div class="section-actions">
+            <button type="button" id="openExcelImportBtn" class="btn btn-ink btn-sm">Importar Excel / CSV</button>
+            <button type="button" id="exportExcelBtn" class="btn btn-secondary btn-sm">Exportar Excel</button>
             <button type="button" id="openBulkPriceBtn" class="btn btn-secondary btn-sm">Ajuste masivo %</button>
-            <button type="button" id="whatsappOrderBtn" class="btn btn-secondary btn-sm">Pedido WhatsApp a proveedor</button>
+            <button type="button" id="whatsappOrderBtn" class="btn btn-secondary btn-sm">Pedido WhatsApp</button>
             <button type="button" id="openNewProdBtn" class="btn btn-primary btn-sm">+ Nuevo producto</button>
+          </div>
+        </div>
+
+        <!-- Excel Fast Banner -->
+        <div class="panel-card" style="margin-bottom:14px;background:var(--bg-elevated);">
+          <div class="ocr-dropzone" style="background:var(--bg-surface);">
+            <div>
+              <span class="tag tag-promo">Hasta 10.000+ SKUs offline (IndexedDB)</span>
+              <h2 style="margin:6px 0 3px;font-size:1.03rem;">¿Tenés tu catálogo en Excel? Subilo y se refleja al instante en Mostrador</h2>
+              <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">Detectamos tus columnas automáticamente (.xlsx, .xls o .csv), creamos tus rubros y mantenemos esta misma estética ultra rápida.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="downloadTemplateBtn" class="btn btn-secondary btn-sm">Descargar plantilla .xlsx</button>
+              <button type="button" id="openExcelImportBtn2" class="btn btn-primary btn-sm">Subir mi Excel / CSV</button>
+              <button type="button" id="load1500DemoBtn" class="btn btn-ink btn-sm">Probar con 1.500 productos</button>
+            </div>
           </div>
         </div>
 
@@ -192,7 +211,7 @@
         <!-- Inventory Table -->
         <div class="panel-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
-            <input id="stockFilterInput" type="text" class="input" style="max-width:340px;" placeholder="Filtrar inventario por nombre, SKU o proveedor..." />
+            <input id="stockFilterInput" type="text" class="input" style="max-width:340px;" placeholder="Filtrar inventario por nombre, SKU, rubro o proveedor..." />
             <div id="stockSummaryTags" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
           </div>
           <div class="table-wrap">
@@ -212,6 +231,7 @@
               <tbody id="stockTableBody"></tbody>
             </table>
           </div>
+          <div id="stockTablePager" class="table-pager"></div>
         </div>
       </section>
 
@@ -524,15 +544,28 @@
     </div>
   </div>
 
+  <!-- Excel / CSV Bulk Import Modal -->
+  <div id="excelModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="excelModalTitle">
+    <div class="modal-card" style="max-width:760px;">
+      <div class="modal-head">
+        <h3 id="excelModalTitle">Importar productos desde Excel / CSV</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="excelModal">Cerrar</button>
+      </div>
+      <div id="excelModalBody"></div>
+    </div>
+  </div>
+
   <!-- 80mm Thermal Print Ticket Container -->
   <div id="printTicketArea"></div>
 
   <!-- Toast -->
   <div id="appToast" class="toast" role="status" aria-live="polite"></div>
 
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="store-presets.js"></script>
   <script src="promo-engine.js"></script>
   <script src="ai-engine.js"></script>
+  <script src="excel-engine.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

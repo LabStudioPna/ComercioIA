@@ -4,7 +4,7 @@ Plataforma SaaS **PWA offline-first** diseñada para comercios minoristas de Arg
 
 ## Módulos incluidos (`app.html`)
 1. **Mostrador (POS Rápido):** búsqueda instantánea, soporte lector USB y cámara, códigos por peso (balanza), variantes por talle/color, billetes argentinos para vuelto, QR Mercado Pago, ticket térmico 80mm, comprobante WhatsApp y **Modo Mostrador** de alto contraste.
-2. **Stock & OCR IA:** carga de facturas/remitos de proveedores por foto/PDF con detección automática de aumentos de costo, recálculo de precios por margen, actualización masiva por inflación y pedido de reposición por WhatsApp.
+2. **Stock, Excel Masivo & OCR IA:** importación y exportación masiva desde Excel (`.xlsx`, `.xls`, `.csv`) con auto-detección de columnas, plantilla descargable y almacenamiento **IndexedDB** para miles de productos sin perder fluidez + carga de facturas de proveedores por foto/PDF con detección automática de aumentos de costo y pedido de reposición por WhatsApp.
 3. **Motor de Promociones IA:** reglas combinables (`2x1`, `3x2`, `2da al X%`, combos, volumen, horario, medio de pago, cupones) + **Guardián de Margen** + **Radar Anti-Clavo / Anti-Vencimiento** + **Estudio de Flyers PNG 1080×1350**.
 4. **Caja & Fiados:** arqueo ciego de caja, egresos, historial de tickets, exportación CSV/IVA y cuentas corrientes con recordatorios por WhatsApp.
 5. **Copiloto IA:** chat sobre rentabilidad real, mix de pagos, top productos y alertas operativas.

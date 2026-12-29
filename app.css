@@ -1061,6 +1061,47 @@
   gap: 8px;
 }
 
+/* High-Capacity Pagination & Excel Importer */
+.grid-pager, .table-pager {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.excel-dropzone {
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 26px 20px;
+  text-align: center;
+  background: var(--bg-canvas);
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+
+.excel-dropzone.dragover {
+  border-color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+}
+
+.mapping-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+
+@media (max-width: 680px) {
+  .mapping-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 /* Thermal Ticket Print View */
 #printTicketArea {
   display: none;
