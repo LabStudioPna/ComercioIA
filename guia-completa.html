@@ -481,12 +481,12 @@
   <!-- Hero + Live Search -->
   <section class="guide-hero">
     <div class="guide-hero-inner">
-      <span class="tag tag-emerald">Manual oficial para comerciantes y barberos</span>
+      <span class="tag tag-emerald">Manual oficial actualizado · Comerciantes y barberos</span>
       <h1>Guía Completa y Roadmap para dominar <em>ComercioIA</em> desde cero</h1>
-      <p>Aprendé paso a paso cómo subir miles de productos desde Excel, escanear facturas de proveedores, activar promociones que cuidan tu margen y operar tu comercio o barbería incluso sin internet.</p>
+      <p>Aprendé paso a paso cómo usar el escáner con cámara para leer, guardar y cobrar códigos de barras, imprimir tus propias etiquetas, subir miles de productos desde Excel, escanear facturas de proveedores y operar incluso sin internet.</p>
       <div class="guide-search-wrap no-print">
         <svg class="guide-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="help-search" type="search" placeholder="Buscá en la guía: Excel, CSV, SKU, barbería, 3x2, OCR, fiado, arqueo, offline, Mercado Pago..." />
+        <input id="help-search" type="search" placeholder="Buscá en la guía: cámara, código de barras, etiquetas, balanza, Excel, SKU, barbería, 3x2, OCR, fiado, offline..." />
       </div>
     </div>
   </section>
@@ -501,22 +501,23 @@
           <strong id="prog-pct" class="mono" style="color:var(--accent-emerald);">0%</strong>
         </div>
         <div class="prog-track"><div id="prog-fill" class="prog-fill"></div></div>
-        <div id="prog-count" style="font-size:0.78rem;color:var(--text-muted);">0 de 18 pasos completados</div>
+        <div id="prog-count" style="font-size:0.78rem;color:var(--text-muted);">0 de 20 pasos completados</div>
       </div>
 
       <nav class="toc-card" aria-label="Índice de la guía">
         <div class="toc-title">Contenido de la guía</div>
         <ul class="toc-list">
           <li><a href="#que-es">1. ¿Qué es ComercioIA?</a></li>
-          <li><a href="#empezar">2. Empezar en 1 minuto + App PWA</a></li>
+          <li><a href="#empezar">2. Empezar en 1 minuto + Acceso y App PWA</a></li>
           <li><a href="#excel">3. Cómo incorporar productos por Excel</a></li>
-          <li><a href="#roadmap">4. Roadmap en 5 días (Checklist)</a></li>
-          <li><a href="#pestanas">5. Qué hace cada una de las 6 pestañas</a></li>
-          <li><a href="#rubros-barberia">6. Uso por rubro + Guía Barbería</a></li>
-          <li><a href="#prompts">7. Consultas listas para Copiloto IA</a></li>
-          <li><a href="#planes">8. Planes, 5 días gratis y Mercado Pago</a></li>
-          <li><a href="#problemas">9. ¿Qué hago si...? (Solución rápida)</a></li>
-          <li><a href="#glosario">10. Glosario comercial rápido</a></li>
+          <li><a href="#escaner">4. Escáner de Cámara, Alta Rápida y Etiquetas</a></li>
+          <li><a href="#roadmap">5. Roadmap en 5 días (Checklist)</a></li>
+          <li><a href="#pestanas">6. Qué hace cada una de las 6 pestañas</a></li>
+          <li><a href="#rubros-barberia">7. Uso por rubro + Guía Barbería</a></li>
+          <li><a href="#prompts">8. Consultas listas para Copiloto IA</a></li>
+          <li><a href="#planes">9. Planes, 5 días gratis y Mercado Pago</a></li>
+          <li><a href="#problemas">10. ¿Qué hago si...? (Solución rápida)</a></li>
+          <li><a href="#glosario">11. Glosario comercial rápido</a></li>
         </ul>
       </nav>
     </aside>
@@ -524,20 +525,20 @@
     <!-- Main Guide Body -->
     <main class="guide-content">
       <div id="search-empty" class="callout callout-amber" style="display:none;">
-        No encontramos coincidencias exactas para tu búsqueda. Probá con palabras como <strong>Excel</strong>, <strong>barbería</strong>, <strong>promo</strong>, <strong>OCR</strong>, <strong>fiado</strong> o <strong>offline</strong>.
+        No encontramos coincidencias exactas para tu búsqueda. Probá con palabras como <strong>cámara</strong>, <strong>código de barras</strong>, <strong>etiquetas</strong>, <strong>Excel</strong>, <strong>barbería</strong>, <strong>promo</strong>, <strong>OCR</strong>, <strong>fiado</strong> o <strong>offline</strong>.
       </div>
 
       <!-- SECTION 1 -->
       <section id="que-es" class="guide-sec searchable-sec">
         <div class="sec-kicker">01 · Visión general</div>
         <h2>¿Qué es ComercioIA? (Explicado en 1 minuto)</h2>
-        <p><strong>ComercioIA</strong> es un sistema de punto de venta (POS), control de stock y motor de promociones con Inteligencia Artificial pensado para comercios y servicios de Argentina. Funciona directo desde el navegador en cualquier PC, tablet o celular, y sigue operando aunque se corte internet.</p>
+        <p><strong>ComercioIA</strong> es un sistema de punto de venta (POS), escáner de códigos de barras con cámara, control de stock y motor de promociones con Inteligencia Artificial pensado para comercios y servicios de Argentina. Funciona directo desde el navegador o instalada como App (PWA) en cualquier PC, tablet o celular, y sigue operando aunque se corte internet.</p>
 
         <div class="cards-3">
           <div class="mini-box">
-            <span class="tag tag-emerald">Mostrador rápido</span>
-            <h3>Cobrás en 3 toques</h3>
-            <p>Compatible con lector de barras USB, cámara del celular, balanza por kilo, variantes (talles o barberos), billetes argentinos para el vuelto y QR Mercado Pago.</p>
+            <span class="tag tag-emerald">Cámara + Mostrador rápido</span>
+            <h3>Escaneás, identificás y cobrás</h3>
+            <p>Usá la cámara del celular o lector USB para identificar y cobrar productos al instante. Si un código es nuevo, lo guardás en 5 segundos con nombre, precio y stock, y ya queda listo para siempre. También lee etiquetas de balanza y genera etiquetas EAN-13 imprimibles.</p>
           </div>
           <div class="mini-box">
             <span class="tag tag-promo">Excel + OCR IA</span>
@@ -555,29 +556,32 @@
       <!-- SECTION 2 -->
       <section id="empezar" class="guide-sec searchable-sec">
         <div class="sec-kicker">02 · Primer acceso</div>
-        <h2>Cómo empezar en 1 minuto e instalarla como App (PWA)</h2>
-        <p>No necesitás descargar instaladores pesados de Windows ni contratar técnicos. Todo arranca en segundos:</p>
+        <h2>Cómo empezar en 1 minuto, iniciar sesión e instalarla como App (PWA)</h2>
+        <p>No necesitás descargar instaladores pesados de Windows ni contratar técnicos. Todo arranca en segundos desde cualquier celular o computadora:</p>
 
         <div class="step-list">
           <div class="step-card">
             <div class="step-num">1</div>
             <div>
-              <strong>Entrá a la aplicación y elegí tu rubro</strong>
-              <p style="margin:4px 0 0;">Arriba a la izquierda en <a href="app.html" style="color:var(--accent-emerald);font-weight:700;">ComercioIA</a> tenés el selector de rubro: <strong>Almacén &amp; Kiosco</strong>, <strong>Indumentaria &amp; Calzado</strong>, <strong>Dietética &amp; Fiambrería</strong>, <strong>Ferretería &amp; Bazar</strong> o <strong>Barbería &amp; Peluquería</strong>.</p>
+              <strong>Ingresá con Google (1 clic) o con tu Clave Personal</strong>
+              <p style="margin:4px 0 0;">Al abrir <a href="app.html" style="color:var(--accent-emerald);font-weight:700;">ComercioIA</a>, iniciás sesión con tu cuenta de Google o tu clave personal para activar automáticamente tus <strong>5 días de prueba gratis con acceso completo</strong> (sin pedir tarjeta). Arriba a la izquierda elegís tu rubro: <strong>Almacén &amp; Kiosco</strong>, <strong>Indumentaria &amp; Calzado</strong>, <strong>Dietética &amp; Fiambrería</strong>, <strong>Ferretería &amp; Bazar</strong> o <strong>Barbería &amp; Peluquería</strong>.</p>
             </div>
           </div>
           <div class="step-card">
             <div class="step-num">2</div>
             <div>
-              <strong>Instalala como aplicación en tu celular o computadora</strong>
-              <p style="margin:4px 0 0;"><strong>En Android (Chrome):</strong> menú ⋮ → <em>"Agregar a pantalla principal / Instalar app"</em>.<br/><strong>En iPhone (Safari):</strong> botón Compartir ↑ → <em>"Agregar a inicio"</em>.<br/><strong>En PC (Chrome/Edge):</strong> ícono de instalar en la barra de direcciones.</p>
+              <strong>Instalala como aplicación (PWA) en Android, iPhone, iPad o PC</strong>
+              <p style="margin:4px 0 0;">Tocá el botón <strong>📲 Instalar App</strong> en la web o en la barra superior de la app (cuando ya la abrís instalada en pantalla completa, ese botón se oculta solo para no ocupar lugar).<br/>
+              <strong>En Android (Chrome/Samsung):</strong> tocá <em>"📲 Instalar App"</em> o menú ⋮ → <em>"Instalar app"</em>.<br/>
+              <strong>En iPhone / iPad (Safari):</strong> botón Compartir ↑ → <em>"Agregar a inicio"</em>.<br/>
+              <strong>En PC (Chrome/Edge):</strong> botón <em>"📲 Instalar App"</em> o el ícono de instalación en la barra de direcciones.</p>
             </div>
           </div>
           <div class="step-card">
             <div class="step-num">3</div>
             <div>
-              <strong>Probá el Modo Mostrador (Alto Contraste)</strong>
-              <p style="margin:4px 0 0;">Si atendés en horario pico, de noche o en un local 24 hs, activá <strong>Modo Mostrador</strong> en la barra superior para ver tarjetas más amplias y descanso visual.</p>
+              <strong>Navegación pensada para celular y Modo Mostrador</strong>
+              <p style="margin:4px 0 0;">En celulares (desde 360 px) tenés una barra superior horizontal con flechas <strong>‹ ›</strong> para recorrer los 6 módulos sin amontonar botones, el menú <strong>☰</strong> con opciones secundarias (Guía, Modo Mostrador, Reiniciar demo) y una <strong>barra rápida inferior fija</strong> con <strong>📷 Escanear</strong> y <strong>🧾 Ticket</strong> con el total en vivo. Si atendés de noche o en hora pico, activá <strong>Modo Mostrador</strong> para contraste alto.</p>
             </div>
           </div>
         </div>
@@ -697,16 +701,116 @@
         </div>
       </section>
 
-      <!-- SECTION 4: 5-DAY ROADMAP CHECKLIST -->
+      <!-- SECTION 4: CAMERA BARCODE SCANNER, QUICK REGISTER & LABELS -->
+      <section id="escaner" class="guide-sec searchable-sec">
+        <div class="sec-kicker">04 · Nuevo · Lector de códigos con cámara</div>
+        <h2>Escáner de Cámara, Alta Rápida (Código + Producto), Etiquetas y Lector USB</h2>
+        <p>Convertí cualquier celular (Android o iPhone), tablet o PC con cámara en un lector de códigos de barras profesional. Reconoce <strong>EAN-13, EAN-8, UPC-A/E, Code 128, Code 39, ITF y QR</strong>, emite sonido de caja real con vibración y funciona <strong>incluso sin conexión a internet</strong> (motor nativo rápido + fallback automático ZXing para iOS y Firefox).</p>
+
+        <div class="cards-3">
+          <div class="mini-box">
+            <span class="tag tag-emerald">🛒 Modo Cobrar (POS)</span>
+            <h3>Escaneás y cobrás directo</h3>
+            <p>Abrilo con el botón <strong>Cámara</strong> en Mostrador (o <strong>📷 Escanear</strong> en la barra fija del celular). Identifica el producto, aplica sus promociones, lo suma al ticket en modo continuo (con botones <code>+1</code> y <code>−1</code>) y te muestra abajo <strong>💳 Cobrar ahora →</strong>.</p>
+          </div>
+          <div class="mini-box">
+            <span class="tag tag-promo">🔍 Modo Identificar</span>
+            <h3>Consultá precio y margen</h3>
+            <p>Ideal para responder <em>"¿cuánto sale esto?"</em> en góndola sin ensuciar el ticket: muestra precio, costo, margen %, stock y promos activas, con botones rápidos para sumar al ticket, sumar <code>+5 Stock</code>, editar o imprimir etiqueta.</p>
+          </div>
+          <div class="mini-box">
+            <span class="tag tag-amber">📦 Modo Stock / Alta</span>
+            <h3>Cargá mercadería en serie</h3>
+            <p>Desde <strong>Stock &amp; OCR → 📷 Escanear / Cargar stock</strong>, pasás los envases uno tras otro: si ya existe sumás stock entrante y actualizás costo/precio al instante; si no existe, lo das de alta sin salir de la cámara.</p>
+          </div>
+        </div>
+
+        <h3>¿Qué pasa si escaneás un código que todavía NO está cargado?</h3>
+        <div class="step-list">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div>
+              <strong>La cámara detecta el código nuevo y se pausa automáticamente</strong>
+              <p style="margin:4px 0 0;">Escuchás un doble tono distinto y aparece la tarjeta <strong>"🆕 Código nuevo — Guardar producto"</strong> con el código ya pegado y su origen detectado (ej. <code>EAN-13 · Argentina (GS1 779)</code>).</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div>
+              <strong>Autocompletado inteligente + Calculadora rápida de margen</strong>
+              <p style="margin:4px 0 0;">Si estás online, ComercioIA busca automáticamente el nombre y la categoría del producto por código de barras (Open Food Facts) para ahorrarte tipeo. Además tenés <strong>chips rápidos de margen</strong> (<code>+35%</code>, <code>+50%</code>, <code>+70%</code>) que calculan el precio de venta redondeado a <code>$50</code> y te permiten crear una <strong>categoría nueva</strong> en el acto.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div>
+              <strong>Guardás una vez y cobrás al instante (queda para siempre)</strong>
+              <p style="margin:4px 0 0;">Dejá tildada la casilla <strong>"Sumar al ticket actual al guardar"</strong> y tocá <strong>💾 Guardar código y producto</strong>. El artículo se guarda permanentemente en <strong>IndexedDB</strong>, se agrega al ticket listo para cobrar y la cámara sigue lista para el próximo producto.</p>
+            </div>
+          </div>
+        </div>
+
+        <h3>Herramientas incluidas en la cámara y etiquetas propias</h3>
+        <div class="guide-table-wrap">
+          <table class="guide-table">
+            <thead>
+              <tr>
+                <th>Función</th>
+                <th>Dónde está</th>
+                <th>Para qué te sirve en el local</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>🔦 Linterna · 🔄 Cambiar lente · 🖼️ Foto</strong></td>
+                <td>Esquina superior derecha de la cámara</td>
+                <td>Prendé el flash en depósitos oscuros, cambiá entre cámara trasera/macro/frontal, o leé el código sacando una foto fija si el envase tiene mucho brillo o no diste permiso de video.</td>
+              </tr>
+              <tr>
+                <td><strong>🏷️ Etiquetas de Código de Barras</strong></td>
+                <td>Botón <code>🏷️</code> en Stock o desde el escáner</td>
+                <td>Genera códigos <strong>EAN-13 / Code 128</strong> reales y escaneables (100% offline) con nombre y precio grande. Imprimí <strong>1 etiqueta (térmica 80 mm)</strong>, <strong>4, 8 o 12 en hoja A4</strong> o descargá en <strong>PNG</strong> para productos sueltos, artesanales o indumentaria.</td>
+              </tr>
+              <tr>
+                <td><strong>📷 Escanear SKU y 🎲 Generar EAN</strong></td>
+                <td>Formulario <strong>Nuevo / Editar producto</strong></td>
+                <td>Asociá el código real del envase con la cámara al crear/editar un artículo, o generá un código interno válido (<code>290...</code>) en 1 toque para etiquetar artículos sin barras.</td>
+              </tr>
+              <tr>
+                <td><strong>Códigos alternativos (<code>altSkus</code>)</strong></td>
+                <td>Campo opcional en la ficha del producto</td>
+                <td>Te permite guardar más de un código para el mismo producto (por ejemplo, código de unidad + código de caja/pack o cambio de empaque del fabricante).</td>
+              </tr>
+              <tr>
+                <td><strong>Etiquetas de balanza (<code>20</code>–<code>29</code>)</strong></td>
+                <td>Automático al escanear en Mostrador</td>
+                <td>Si usás balanza con impresora de tickets pesables (fiambrería, verdulería, dietética), al escanear la etiqueta reconoce el PLU y carga los gramos/kilos exactos solos al ticket.</td>
+              </tr>
+              <tr>
+                <td><strong>Lector láser USB / Bluetooth</strong></td>
+                <td>Automático en toda la app (PC / Tablet)</td>
+                <td>Conectá tu pistola lectora y escaneá directo en Mostrador incluso sin hacer clic en el buscador. Si el código no existe, abre automáticamente el alta rápida para guardarlo y cobrarlo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-emerald">
+          <strong>Tip para arrancar tu local desde cero sin Excel:</strong> abrí <strong>Stock &amp; OCR → 📷 Escanear / Cargar stock</strong>, caminá por la góndola con el celular y escaneá tus productos uno por uno. En pocos minutos armás tu base real con códigos exactos listos para cobrar en mostrador.
+        </div>
+      </section>
+
+      <!-- SECTION 5: 5-DAY ROADMAP CHECKLIST -->
       <section id="roadmap" class="guide-sec searchable-sec">
-        <div class="sec-kicker">04 · Plan de implementación</div>
+        <div class="sec-kicker">05 · Plan de implementación</div>
         <h2>Roadmap en 5 días para dominar ComercioIA</h2>
         <p>Tildá cada paso a medida que lo completás (tu progreso queda guardado automáticamente en este dispositivo).</p>
 
         <div class="day-block">
-          <div class="day-head"><span class="tag tag-emerald">Día 1</span><strong>Catálogo inicial y primeras ventas</strong></div>
-          <label class="check-item"><input type="checkbox" data-check="d1_1" /><span>Elegí tu rubro arriba a la izquierda (o instalá la PWA en tu celular/PC).</span></label>
+          <div class="day-head"><span class="tag tag-emerald">Día 1</span><strong>Catálogo inicial, cámara escáner y primeras ventas</strong></div>
+          <label class="check-item"><input type="checkbox" data-check="d1_1" /><span>Elegí tu rubro arriba a la izquierda (o instalá la PWA tocando <strong>📲 Instalar App</strong> en tu celular/PC).</span></label>
           <label class="check-item"><input type="checkbox" data-check="d1_2" /><span>Descargá la plantilla Excel o subí tu lista actual en <strong>Stock &amp; OCR → Importar Excel / CSV</strong> (o probá el botón de 1.500 productos).</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d1_scan" /><span>Probá el botón <strong>Cámara</strong> en Mostrador (o <strong>📷 Escanear</strong> en celular): escaneá un código existente para cobrar y un código nuevo para guardarlo y sumarlo al ticket.</span></label>
           <label class="check-item"><input type="checkbox" data-check="d1_3" /><span>Hacé 2 ventas de prueba en <strong>Mostrador</strong> usando efectivo (con cálculo de vuelto) y QR Mercado Pago.</span></label>
           <label class="check-item"><input type="checkbox" data-check="d1_4" /><span>Enviá un comprobante de prueba por WhatsApp o probá la impresión en ticket térmico 80 mm.</span></label>
         </div>
@@ -720,8 +824,9 @@
         </div>
 
         <div class="day-block">
-          <div class="day-head"><span class="tag tag-amber">Día 3</span><strong>Compras por foto (OCR IA) y control de inflación</strong></div>
-          <label class="check-item"><input type="checkbox" data-check="d3_1" /><span>En <strong>Stock &amp; OCR</strong>, probá el escáner con una factura o remito de proveedor para detectar aumentos ocultos.</span></label>
+          <div class="day-head"><span class="tag tag-amber">Día 3</span><strong>Reposición con cámara, etiquetas, OCR IA y control de inflación</strong></div>
+          <label class="check-item"><input type="checkbox" data-check="d3_scan" /><span>En <strong>Stock &amp; OCR</strong>, probá <strong>📷 Escanear / Cargar stock</strong> para sumar mercadería entrante y generá una etiqueta escaneable tocando <strong>🏷️</strong>.</span></label>
+          <label class="check-item"><input type="checkbox" data-check="d3_1" /><span>En <strong>Stock &amp; OCR</strong>, probá el escáner OCR con una factura o remito de proveedor para detectar aumentos ocultos.</span></label>
           <label class="check-item"><input type="checkbox" data-check="d3_2" /><span>Aplicá los nuevos costos y precios sugeridos en 1 clic sin perder margen.</span></label>
           <label class="check-item"><input type="checkbox" data-check="d3_3" /><span>Probá el botón <strong>"Pedido WhatsApp"</strong> para armar la reposición de tus artículos en stock crítico.</span></label>
         </div>
@@ -742,18 +847,18 @@
         </div>
       </section>
 
-      <!-- SECTION 5: 6 TABS + SHORTCUTS -->
+      <!-- SECTION 6: 6 TABS + SHORTCUTS -->
       <section id="pestanas" class="guide-sec searchable-sec">
-        <div class="sec-kicker">05 · Mapa de la app</div>
+        <div class="sec-kicker">06 · Mapa de la app</div>
         <h2>Qué hace cada una de las 6 pestañas (y atajos de mostrador)</h2>
         <div class="cards-2">
           <div class="mini-box">
-            <strong>1. Mostrador (POS Rápido)</strong>
-            <p>Tu pantalla de trabajo diario. Buscador instantáneo por nombre o SKU, filtros por rubro, lectura con cámara/lector USB, promos automáticas, upsell y cobro en segundos.</p>
+            <strong>1. Mostrador (POS Rápido + Escáner de Cámara)</strong>
+            <p>Tu pantalla de trabajo diario. Buscador instantáneo por nombre, SKU o códigos alternativos, botón <strong>Cámara</strong> (modos Cobrar, Identificar y Stock/Alta con registro rápido de códigos nuevos), soporte de pistolas USB/Bluetooth y balanza <code>20–29</code>, promos automáticas, upsell y barra rápida móvil.</p>
           </div>
           <div class="mini-box">
             <strong>2. Stock &amp; OCR</strong>
-            <p>Tu depósito inteligente. Carga masiva por Excel/CSV, exportación a Excel, lectura de facturas por foto con alertas de suba, actualización masiva % por inflación y pausa de agotados.</p>
+            <p>Tu depósito inteligente. <strong>📷 Escanear / Cargar stock</strong> en serie, generación e impresión de <strong>🏷️ Etiquetas EAN-13/Code128</strong> (80 mm, A4 o PNG), alta con cámara y chips de margen, carga masiva por Excel/CSV, OCR de facturas por foto, actualización masiva % por inflación y pausa de agotados.</p>
           </div>
           <div class="mini-box">
             <strong>3. Promociones IA</strong>
@@ -779,25 +884,26 @@
             <thead><tr><th>Tecla</th><th>Acción inmediata</th></tr></thead>
             <tbody>
               <tr><td class="mono"><strong>F2</strong></td><td>Enfoca el buscador / lector de código de barras.</td></tr>
-              <tr><td class="mono"><strong>Enter</strong></td><td>Agrega directo al ticket el SKU escaneado o el primer producto coincidente.</td></tr>
+              <tr><td class="mono"><strong>Enter</strong></td><td>Agrega directo al ticket el código escaneado (o abre el alta rápida si es un código nuevo no registrado).</td></tr>
               <tr><td class="mono"><strong>F4</strong></td><td>Limpia el ticket en curso para arrancar de cero.</td></tr>
               <tr><td class="mono"><strong>F8</strong></td><td>Cambia el medio de pago a Fiado (Cuenta Corriente) y abre el cobro.</td></tr>
               <tr><td class="mono"><strong>F10</strong></td><td>Abre el modal de cobro final con billetes argentinos a la vista.</td></tr>
+              <tr><td class="mono"><strong>Esc</strong></td><td>Cierra el modal o escáner activo y apaga la cámara al instante.</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- SECTION 6: BARBERÍA & MULTI-RUBRO -->
+      <!-- SECTION 7: BARBERÍA & MULTI-RUBRO -->
       <section id="rubros-barberia" class="guide-sec searchable-sec">
-        <div class="sec-kicker">06 · Adaptado a tu negocio</div>
+        <div class="sec-kicker">07 · Adaptado a tu negocio</div>
         <h2>Cómo aprovechar ComercioIA según tu rubro (incluye Barbería)</h2>
-        <p>ComercioIA no es solo para almacenes: su motor de variantes, balanza, combos y fidelización se adapta a comercios físicos y negocios de servicios con venta de productos.</p>
+        <p>ComercioIA no es solo para almacenes: su escáner de cámara, generador de etiquetas, variantes, balanza, combos y fidelización se adaptan a comercios físicos y negocios de servicios con venta de productos.</p>
 
         <div class="callout callout-promo">
           <strong>Guía rápida para Barberías &amp; Peluquerías (<a href="app.html?rubro=barberia" style="text-decoration:underline;">Abrir demo Barbería →</a>):</strong><br/>
           • <strong>Servicios con selector de barbero:</strong> cargá <em>Corte Clásico / Fade</em>, <em>Corte + Barba</em> o <em>Claritos</em> usando la columna <code>Variantes</code> con el nombre de cada barbero (<code>Barbero: Lucas|Barbero: Mati|Barbero: Santi</code>). Al cobrar, tocás quién atendió y queda registrado en el ticket.<br/>
-          • <strong>Reventa con stock real (donde crece tu ganancia):</strong> cargá ceras, pomadas, aceites para barba, shampoos y bebidas de barra con su costo y stock mínimo para que la app te avise antes de quedarte sin productos.<br/>
+          • <strong>Reventa con stock real (donde crece tu ganancia):</strong> escaneá con la cámara tus ceras, pomadas, aceites para barba, shampoos y bebidas de barra para cargarlos con su código real, costo y stock mínimo.<br/>
           • <strong>Combos que suben el ticket promedio:</strong> activá el <em>Pack Look Completo (Corte + Barba + Cera Mate)</em> y dejá que Mostrador te avise automáticamente cuando un cliente carga el corte para ofrecerle la cera con descuento.<br/>
           • <strong>Llená horas muertas + recuperá clientes a los 30 días:</strong> creá una promo de franja horaria (ej. 10 a 14 hs) y usá <strong>Catálogo &amp; Club</strong> para mandar un WhatsApp automático con cupón a los clientes que no vuelven hace más de 30 días.
         </div>
@@ -805,26 +911,26 @@
         <div class="cards-2">
           <div class="mini-box">
             <strong>Almacén, Kiosco &amp; Autoservicio</strong>
-            <p>Lector USB/cámara, 3x2 en bebidas, combos previa, vencimientos de lácteos con alertas Anti-Vencimiento y libreta digital de fiados.</p>
+            <p>Cámara del celular o pistola USB para escanear y cobrar al vuelo, alta rápida de productos nuevos con autocompletado <code>779...</code>, 3x2 en bebidas, vencimientos lácteos y libreta de fiados.</p>
           </div>
           <div class="mini-box">
             <strong>Indumentaria &amp; Calzado</strong>
-            <p>Control de talles/colores en <code>Variantes</code>, 2da prenda al 50%, combos de look completo, señas en cuenta corriente y liquidación Anti-Clavo de temporada.</p>
+            <p>Control de talles/colores en <code>Variantes</code>, generación e impresión de etiquetas propias (<strong>🏷️</strong>) para colgar en cada prenda, 2da prenda al 50% y liquidación Anti-Clavo.</p>
           </div>
           <div class="mini-box">
             <strong>Dietética, Fiambrería &amp; Verdulería</strong>
-            <p>Activá <code>PorPeso = SI</code> en el Excel para vender por gramos/kg, descuentos por volumen (+1 kg) y alertas de vencimientos cortos.</p>
+            <p>Activá <code>PorPeso = SI</code> en el Excel o en el escáner, leé etiquetas pesables de balanza (<code>20–29</code>) con peso automático, descuentos por volumen y alertas de vencimientos cortos.</p>
           </div>
           <div class="mini-box">
             <strong>Ferretería, Bazar &amp; Pet Shop</strong>
-            <p>Carga de listas de 2.000+ códigos desde Excel del distribuidor, kits combinados, cuenta corriente para contratistas y ajuste rápido % por inflación.</p>
+            <p>Carga de 2.000+ códigos desde Excel o con cámara en depósito, códigos alternativos por caja/unidad (<code>altSkus</code>), etiquetas A4 para tornillería/sueltos y ajuste rápido % por inflación.</p>
           </div>
         </div>
       </section>
 
-      <!-- SECTION 7: COPYABLE PROMPTS -->
+      <!-- SECTION 8: COPYABLE PROMPTS -->
       <section id="prompts" class="guide-sec searchable-sec">
-        <div class="sec-kicker">07 · Copiloto IA</div>
+        <div class="sec-kicker">08 · Copiloto IA</div>
         <h2>Consultas listas para copiar y pegar en el Copiloto IA</h2>
         <p>Abrí la pestaña <strong>Copiloto IA</strong> y pegá cualquiera de estas preguntas para obtener respuestas inmediatas basadas en tus números reales:</p>
 
@@ -874,17 +980,17 @@
         </div>
       </section>
 
-      <!-- SECTION 8: PRICING & MERCADO PAGO -->
+      <!-- SECTION 9: PRICING & MERCADO PAGO -->
       <section id="planes" class="guide-sec searchable-sec">
-        <div class="sec-kicker">08 · Suscripción</div>
+        <div class="sec-kicker">09 · Suscripción</div>
         <h2>Planes, 5 días gratis y pago con Mercado Pago</h2>
-        <p>Empezás con <strong>5 días de prueba gratuita sin cargar tarjeta</strong>. Si decidís continuar, abonás en pesos argentinos vía Mercado Pago convertido al dólar oficial del día, sin cobros por factura emitida ni API keys aparte.</p>
+        <p>Empezás con <strong>5 días de prueba gratuita sin cargar tarjeta</strong> ingresando con Google o con tu clave personal. Si decidís continuar, abonás en pesos argentinos vía Mercado Pago convertido al dólar oficial del día, sin cobros por factura emitida ni API keys aparte.</p>
 
         <div class="cards-3">
           <div class="mini-box">
             <span class="tag tag-neutral">Flexible</span>
             <h3>Plan Mensual · USD 20/mes</h3>
-            <p>1 local, caja offline, miles de productos por Excel, OCR de facturas, promociones IA, fiados, Copiloto y Catálogo Express.</p>
+            <p>1 local, caja offline, escáner de cámara + etiquetas, miles de productos por Excel, OCR de facturas, promociones IA, fiados, Copiloto y Catálogo Express.</p>
           </div>
           <div class="mini-box" style="border-color:var(--accent-emerald);">
             <span class="tag tag-promo">Más elegido · Ahorrás USD 10</span>
@@ -899,9 +1005,9 @@
         </div>
       </section>
 
-      <!-- SECTION 9: TROUBLESHOOTING -->
+      <!-- SECTION 10: TROUBLESHOOTING -->
       <section id="problemas" class="guide-sec searchable-sec">
-        <div class="sec-kicker">09 · Soporte inmediato</div>
+        <div class="sec-kicker">10 · Soporte inmediato</div>
         <h2>¿Qué hago si...? (Respuestas rápidas)</h2>
         <div class="guide-table-wrap">
           <table class="guide-table">
@@ -910,8 +1016,20 @@
             </thead>
             <tbody>
               <tr>
+                <td><strong>Escaneé un código y el producto no está cargado</strong></td>
+                <td>No hace falta salir del escáner: la cámara se pausa sola y te muestra el alta rápida con el código pegado (y sugerencia automática de nombre si hay internet). Ponés precio, guardás y queda sumado al ticket y guardado para siempre.</td>
+              </tr>
+              <tr>
+                <td><strong>La cámara no abre, hay poca luz o el código brilla mucho</strong></td>
+                <td>Dentro del escáner podés prender la <strong>🔦 Linterna</strong>, cambiar de lente con <strong>🔄</strong>, usar <strong>🖼️ Leer desde foto</strong> para capturar una imagen fija, o escribir el código manualmente en el recuadro inferior.</td>
+              </tr>
+              <tr>
+                <td><strong>Tengo productos sueltos o artesanales sin código de barras</strong></td>
+                <td>Al crear el producto tocá <strong>🎲 EAN</strong> para generar un código interno válido (<code>290...</code>), guardalo y luego tocá el botón <strong>🏷️</strong> en Stock para imprimir tus etiquetas en 80 mm o en hoja A4.</td>
+              </tr>
+              <tr>
                 <td><strong>Se cortó internet en el local</strong></td>
-                <td>Seguí vendiendo normal en Mostrador. La PWA funciona 100% offline y guarda ventas y stock en IndexedDB sin perder nada.</td>
+                <td>Seguí vendiendo y escaneando normal en Mostrador. La PWA funciona 100% offline y guarda ventas, productos nuevos y stock en IndexedDB sin perder nada.</td>
               </tr>
               <tr>
                 <td><strong>Mi Excel no reconoció alguna columna</strong></td>
@@ -923,7 +1041,7 @@
               </tr>
               <tr>
                 <td><strong>Subí 3.000 productos y quiero buscar rápido</strong></td>
-                <td>Apretá <code>F2</code> en Mostrador y escribí cualquier parte del nombre o escaneá el código de barras con tu lector USB: el índice SKU busca en milisegundos.</td>
+                <td>Apretá <code>F2</code> en Mostrador o abrí <strong>Cámara</strong>: el índice SKU busca entre miles de productos en milisegundos (también reconoce códigos alternativos).</td>
               </tr>
               <tr>
                 <td><strong>Un producto se quedó sin stock hoy</strong></td>
@@ -942,12 +1060,14 @@
         </div>
       </section>
 
-      <!-- SECTION 10: GLOSSARY -->
+      <!-- SECTION 11: GLOSSARY -->
       <section id="glosario" class="guide-sec searchable-sec">
-        <div class="sec-kicker">10 · Referencia rápida</div>
+        <div class="sec-kicker">11 · Referencia rápida</div>
         <h2>Glosario comercial rápido</h2>
         <div class="cards-2">
-          <div class="mini-box"><strong>SKU / EAN-13</strong><p>Código único de cada producto (el código de barras del envase o un código interno como <code>SRV-001</code> en barbería).</p></div>
+          <div class="mini-box"><strong>SKU / EAN-13 / Code 128</strong><p>Código único de cada producto (el código de barras del envase, un EAN-13 interno <code>290...</code> generado por ComercioIA, o un código alfanumérico como <code>SRV-001</code>).</p></div>
+          <div class="mini-box"><strong>Códigos Alternativos (<code>altSkus</code>)</strong><p>Códigos secundarios asociados al mismo producto (ej. código de la caja/pack o de un envase nuevo) para que ambos escaneen el mismo artículo sin duplicarlo.</p></div>
+          <div class="mini-box"><strong>Etiqueta de Balanza (Prefijo <code>20–29</code>)</strong><p>Código EAN-13 impreso por balanzas comerciales donde los dígitos centrales indican el producto (PLU) y los últimos el peso en gramos. ComercioIA lo lee y suma el peso exacto solo.</p></div>
           <div class="mini-box"><strong>Margen Neto vs. Markup</strong><p>Markup es cuánto le sumás al costo; <strong>Margen Neto</strong> es qué porcentaje del precio final te queda limpio después de pagar costo y comisiones de cobro.</p></div>
           <div class="mini-box"><strong>Arqueo Ciego</strong><p>Cierre de caja donde el cajero declara el efectivo contado sin ver cuánto espera el sistema, evitando errores y desvíos.</p></div>
           <div class="mini-box"><strong>Stock Anti-Clavo</strong><p>Mercadería que lleva más de 30 días sin venderse e inmoviliza tu capital. El Radar IA propone promos para convertirla en efectivo rápido.</p></div>
@@ -957,12 +1077,12 @@
 
         <div class="callout callout-emerald" style="margin-top:22px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
           <div>
-            <strong style="font-size:1.05rem;">¿Listo para cargar tu catálogo y probar ComercioIA?</strong><br/>
-            Probá ahora con tu propio Excel o con los 5 rubros precargados (incluyendo Barbería).
+            <strong style="font-size:1.05rem;">¿Listo para escanear tus productos y probar ComercioIA?</strong><br/>
+            Probá ahora el escáner con cámara, tu propio Excel o cualquiera de los 5 rubros precargados.
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a href="app.html#stock" class="btn btn-primary">Importar mi Excel ahora →</a>
-            <a href="app.html?rubro=barberia" class="btn btn-ink">Probar demo Barbería</a>
+            <a href="app.html" class="btn btn-primary">Abrir Mostrador y Escáner →</a>
+            <a href="app.html#stock" class="btn btn-ink">Importar Excel / Stock</a>
           </div>
         </div>
       </section>
