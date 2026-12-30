@@ -917,13 +917,21 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 180;
   background: rgba(12, 20, 16, 0.56);
   backdrop-filter: blur(4px);
   display: none;
   align-items: center;
   justify-content: center;
   padding: 16px;
+}
+
+#scannerModal {
+  z-index: 220;
+}
+
+#barcodeLabelModal {
+  z-index: 210;
 }
 
 .modal-backdrop.open {
@@ -1005,7 +1013,7 @@
   position: fixed;
   right: 20px;
   bottom: 24px;
-  z-index: 100;
+  z-index: 260;
   background: var(--bg-ink);
   color: var(--text-on-ink);
   padding: 12px 18px;
@@ -1126,6 +1134,10 @@
     background: #fff;
     padding: 4mm;
   }
+  #printTicketArea.print-a4 {
+    width: 196mm;
+    padding: 6mm;
+  }
 }
 
 /* Responsive */
@@ -1176,3 +1188,383 @@
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   CAMERA BARCODE SCANNER & PRINTABLE BARCODE LABELS
+   ========================================================================== */
+.scan-cta-btn {
+  padding-left: 14px;
+  padding-right: 14px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.scanner-modal-card {
+  max-width: 540px;
+  padding: 16px;
+}
+
+.scanner-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.scanner-mode-btn {
+  padding: 9px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  transition: all var(--dur-fast);
+}
+
+.scanner-mode-btn.active {
+  background: var(--bg-ink);
+  color: var(--text-on-ink);
+  border-color: var(--bg-ink);
+}
+
+.scanner-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 250px;
+  background: #0B1410;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--border-default);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.scanner-viewport.flash-ok {
+  border-color: #10B981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35);
+}
+
+.scanner-viewport.flash-new {
+  border-color: #F59E0B;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+}
+
+.scanner-viewport video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scanner-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(7, 14, 11, 0.45) 100%);
+}
+
+.scanner-reticle {
+  position: relative;
+  width: 78%;
+  height: 54%;
+  max-width: 310px;
+  max-height: 126px;
+}
+
+.scanner-reticle .corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 3px solid #34D399;
+}
+
+.scanner-reticle .tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
+.scanner-reticle .tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 6px 0 0; }
+.scanner-reticle .bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 6px; }
+.scanner-reticle .br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
+
+.scanner-laser {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  background: #34D399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.9);
+  top: 15%;
+  animation: scannerLaserSweep 2s ease-in-out infinite;
+}
+
+@keyframes scannerLaserSweep {
+  0%, 100% { top: 15%; opacity: 0.95; }
+  50% { top: 82%; opacity: 0.65; }
+}
+
+.scanner-hint-pill {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(11, 22, 19, 0.78);
+  color: #ECFDF5;
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scanner-cam-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+  z-index: 4;
+}
+
+.scanner-fab {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(11, 22, 19, 0.78);
+  color: #FFFFFF;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(6px);
+}
+
+.scanner-fab.active {
+  background: #F59E0B;
+  color: #111827;
+  border-color: #FDE68A;
+}
+
+.scanner-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.scanner-status-text {
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.scanner-cont-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.scanner-manual-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.scanner-manual-row input {
+  padding: 8px 11px;
+  font-size: 0.85rem;
+}
+
+.scanner-result-card {
+  border-radius: 12px;
+  padding: 12px;
+  border: 1.5px solid var(--border-default);
+  background: var(--bg-canvas);
+  animation: fadeSlide 180ms var(--ease-out);
+}
+
+.scanner-result-card.found {
+  border-color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+}
+
+.scanner-result-card.unknown {
+  border-color: var(--accent-promo);
+  background: var(--bg-elevated);
+}
+
+.scanner-result-card.warn {
+  border-color: var(--accent-danger);
+  background: var(--accent-danger-soft);
+}
+
+.scanner-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.scanner-result-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.scanner-prod-title {
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.scanner-prod-price {
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--accent-emerald);
+  white-space: nowrap;
+}
+
+.scanner-prod-price small {
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.scanner-result-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.scanner-recent-list {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.scanner-recent-list::-webkit-scrollbar {
+  display: none;
+}
+
+.scanner-recent-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  max-width: 210px;
+}
+
+.scanner-recent-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scanner-ticket-bar {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #0B1613;
+  color: #F8FAFC;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.markup-chips {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+
+.markup-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-canvas);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.markup-chip:hover {
+  border-color: var(--accent-emerald);
+  color: var(--accent-emerald);
+}
+
+.barcode-label-card {
+  background: #FFFFFF;
+  color: #111827;
+  border: 1.5px dashed #94A3B8;
+  border-radius: 12px;
+  padding: 14px 12px 10px;
+  text-align: center;
+}
+
+.barcode-label-card .bl-store {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748B;
+}
+
+.barcode-label-card .bl-name {
+  font-size: 0.96rem;
+  font-weight: 800;
+  margin: 4px 0;
+  color: #0F172A;
+}
+
+.barcode-label-card .bl-price {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #0E7C5B;
+  margin: 2px 0 8px;
+}
+
+.barcode-label-card .bl-svg {
+  padding: 4px;
+  background: #FFFFFF;
+}
+
+@media (max-width: 480px) {
+  .scanner-modal-card {
+    padding: 12px;
+    max-height: 94vh;
+  }
+  .scanner-viewport {
+    max-height: 205px;
+  }
+  .scanner-mode-btn {
+    font-size: 0.75rem;
+    padding: 8px 4px;
+  }
+}
+

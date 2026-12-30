@@ -13,9 +13,13 @@
   const PromoEngine = window.ComercioPromoEngine;
   const AI = window.ComercioAI;
   const Excel = window.ComercioExcel;
+  const Scanner = window.ComercioScanner;
 
   let state = window.ComercioPresets.clonePreset('almacen');
   let skuIndex = new Map();
+  let scalePluIndex = new Map();
+  let scannerSession = null;
+  let scannerState = { mode: 'pos', onPick: null, activeCode: null };
   let ui = {
     activeTab: 'pos',
     posCategory: 'ALL',
@@ -30,17 +34,56 @@
     lastOcrResult: null,
     excelDraft: null,
     pendingOrders: [],
-    chatHistory: []
+    chatHistory: [],
+    recentScans: []
   };
 
   function rebuildIndexes() {
     skuIndex = new Map();
+    scalePluIndex = new Map();
     const catSet = new Set(state.categories || []);
     (state.products || []).forEach(p => {
-      if (p.sku) skuIndex.set(String(p.sku).toLowerCase(), p);
+      if (p.sku) {
+        const key = String(p.sku).trim().toLowerCase();
+        skuIndex.set(key, p);
+        // Index Argentine balanza PLU (20-29 PPPPP ...)
+        if (/^2\d{12}$/.test(key)) {
+          scalePluIndex.set(key.slice(2, 7), p);
+        }
+      }
+      if (Array.isArray(p.altSkus)) {
+        p.altSkus.forEach(code => {
+          const k = String(code || '').trim().toLowerCase();
+          if (k) skuIndex.set(k, p);
+        });
+      }
       if (p.category) catSet.add(p.category);
     });
     state.categories = Array.from(catSet);
+  }
+
+  function findProductByBarcode(rawCode) {
+    const clean = String(rawCode || '').trim();
+    const key = clean.toLowerCase();
+    const info = Scanner ? Scanner.analyzeBarcode(clean) : { code: clean, isScaleLabel: false };
+    if (!key) return { product: null, weightKg: null, info };
+
+    let product = skuIndex.get(key) || null;
+    // UPC-A (12 digits) <-> EAN-13 (leading zero) equivalence
+    if (!product && /^\d{12}$/.test(key)) product = skuIndex.get('0' + key) || null;
+    if (!product && /^0\d{12}$/.test(key)) product = skuIndex.get(key.slice(1)) || null;
+
+    if (product) return { product, weightKg: null, info };
+
+    // Argentine scale / balanza variable-weight EAN-13 (20-29 + 5-digit PLU + 5-digit grams + check)
+    if (info.isScaleLabel && info.scalePlu) {
+      const scaleProd = scalePluIndex.get(info.scalePlu) || null;
+      if (scaleProd) {
+        return { product: scaleProd, weightKg: info.scaleWeightKg || null, info };
+      }
+    }
+
+    return { product: null, weightKg: null, info };
   }
 
   /* -------------------- Persistence (IndexedDB + localStorage fallback) -------------------- */
@@ -71,6 +114,7 @@
   }
 
   function closeModal(id) {
+    if (id === 'scannerModal') stopCameraScanner();
     document.getElementById(id)?.classList.remove('open');
   }
 
@@ -184,17 +228,28 @@
       toast('Demo restaurada con datos originales');
     });
 
-    // Modal close buttons & backdrop click
+    // Modal close buttons, backdrop click & Escape key (always stops camera!)
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
       btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
     });
     document.querySelectorAll('.modal-backdrop').forEach(bg => {
       bg.addEventListener('click', (e) => {
-        if (e.target === bg) bg.classList.remove('open');
+        if (e.target === bg) closeModal(bg.id);
       });
     });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const scannerEl = document.getElementById('scannerModal');
+        if (scannerEl?.classList.contains('open')) {
+          closeModal('scannerModal');
+          return;
+        }
+        const openModals = Array.from(document.querySelectorAll('.modal-backdrop.open'));
+        if (openModals.length) closeModal(openModals[openModals.length - 1].id);
+      }
+    });
 
-    // POS Search & Barcode Enter (O(1) SKU lookup for 10,000+ products!)
+    // POS Search & Barcode Enter (O(1) SKU + altSkus + Balanza PLU + Quick Register!)
     const posSearch = document.getElementById('posSearch');
     let posSearchTimer = null;
     posSearch?.addEventListener('input', (e) => {
@@ -205,25 +260,93 @@
     });
     posSearch?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && ui.posQuery.trim()) {
-        const q = ui.posQuery.trim().toLowerCase();
-        const exact = skuIndex.get(q)
-          || state.products.find(p => p.name.toLowerCase().includes(q) && !p.paused && p.stock > 0);
-        if (exact) {
-          handleProductClick(exact.id);
+        e.preventDefault();
+        const raw = ui.posQuery.trim();
+        const found = findProductByBarcode(raw);
+        if (found.product) {
+          Scanner?.playBeep('ok');
+          if (found.weightKg) {
+            addToCart(found.product.id, found.weightKg);
+            toast(`Balanza [${raw}]: ${found.product.name} (${found.weightKg} kg)`);
+          } else {
+            handleProductClick(found.product.id);
+            toast(`Escaneado [${found.product.sku}]: ${found.product.name}`);
+          }
           ui.posQuery = '';
           posSearch.value = '';
           renderPosProducts();
+          return;
+        }
+        const q = raw.toLowerCase();
+        const byName = state.products.find(p => p.name.toLowerCase().includes(q) && !p.paused && p.stock > 0);
+        if (byName) {
+          handleProductClick(byName.id);
+          ui.posQuery = '';
+          posSearch.value = '';
+          renderPosProducts();
+          return;
+        }
+        // Looks like a new barcode/SKU not yet in catalog -> offer instant registration + charge!
+        if (/^[a-z0-9\-_.]{5,}$/i.test(raw)) {
+          Scanner?.playBeep('new');
+          ui.posQuery = '';
+          posSearch.value = '';
+          renderPosProducts();
+          openProductFormModal(null, { sku: raw, addToCartAfter: true });
+          toast(`Código ${raw} no registrado — completalo para guardarlo y cobrarlo`);
         }
       }
     });
 
-    // Simulated / Camera Barcode Scanner
+    // Real Camera Barcode Scanner Triggers (Mostrador + Stock)
     document.getElementById('scanCameraBtn')?.addEventListener('click', () => {
-      const avail = state.products.filter(p => !p.paused && p.stock > 0 && !p.byWeight);
-      if (!avail.length) return;
-      const pick = avail[Math.floor(Math.random() * Math.min(avail.length, 40))];
-      addToCart(pick.id, 1);
-      toast(`Escaneado [${pick.sku}]: ${pick.name}`);
+      Scanner?.unlockAudio();
+      openBarcodeScanner({ mode: 'pos' });
+    });
+    document.getElementById('stockScanCameraBtn')?.addEventListener('click', () => {
+      Scanner?.unlockAudio();
+      openBarcodeScanner({ mode: 'stock' });
+    });
+    document.getElementById('stockFilterScanBtn')?.addEventListener('click', () => {
+      Scanner?.unlockAudio();
+      openBarcodeScanner({ mode: 'lookup' });
+    });
+
+    // Scanner Modal Controls
+    bindScannerModalEvents();
+
+    // Global USB / Bluetooth Hardware Barcode Gun Support (works even outside search input)
+    Scanner?.attachHardwareGunListener((code) => {
+      const scannerOpen = document.getElementById('scannerModal')?.classList.contains('open');
+      if (scannerOpen) {
+        handleScannedBarcode(code, 'USB_GUN');
+        return;
+      }
+      if (document.querySelector('.modal-backdrop.open')) return;
+      const found = findProductByBarcode(code);
+      if (found.product) {
+        Scanner.playBeep('ok');
+        if (ui.activeTab === 'stock') {
+          ui.stockQuery = code;
+          const sf = document.getElementById('stockFilterInput');
+          if (sf) sf.value = code;
+          renderStockTab();
+          toast(`Producto encontrado: ${found.product.name}`);
+        } else {
+          if (ui.activeTab !== 'pos') switchTab('pos');
+          if (found.weightKg) {
+            addToCart(found.product.id, found.weightKg);
+            toast(`Balanza: ${found.product.name} (${found.weightKg} kg)`);
+          } else {
+            handleProductClick(found.product.id);
+            toast(`Escaneado: ${found.product.name}`);
+          }
+        }
+      } else {
+        Scanner.playBeep('new');
+        openProductFormModal(null, { sku: code, addToCartAfter: ui.activeTab === 'pos' });
+        toast(`Código nuevo ${code} — guardalo para cobrarlo al instante`);
+      }
     });
 
     // Clear Cart
@@ -441,12 +564,29 @@
     const q = ui.posQuery.trim().toLowerCase();
     const list = state.products.filter(p => {
       const catOk = ui.posCategory === 'ALL' || p.category === ui.posCategory;
-      const qOk = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+      const qOk = !q
+        || p.name.toLowerCase().includes(q)
+        || p.sku.toLowerCase().includes(q)
+        || (Array.isArray(p.altSkus) && p.altSkus.some(c => String(c).toLowerCase().includes(q)))
+        || p.category.toLowerCase().includes(q);
       return catOk && qOk;
     });
 
     if (!list.length) {
-      grid.innerHTML = `<div class="panel-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">No se encontraron productos para "${escapeHtml(ui.posQuery)}".</div>`;
+      const rawQ = ui.posQuery.trim();
+      const looksCode = /^[a-z0-9\-_.]{5,}$/i.test(rawQ);
+      grid.innerHTML = `
+        <div class="panel-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;gap:10px;">
+          <div>No se encontraron productos para <strong>"${escapeHtml(rawQ)}"</strong>.</div>
+          ${rawQ ? `<button type="button" id="posQuickRegisterNotFoundBtn" class="btn btn-primary btn-sm">+ Registrar ${looksCode ? `código ${escapeHtml(rawQ)}` : `"${escapeHtml(rawQ)}"`} y cobrar</button>` : ''}
+        </div>
+      `;
+      document.getElementById('posQuickRegisterNotFoundBtn')?.addEventListener('click', () => {
+        const prefill = looksCode
+          ? { sku: rawQ, addToCartAfter: true }
+          : { name: rawQ, addToCartAfter: true };
+        openProductFormModal(null, prefill);
+      });
       if (pager) pager.innerHTML = '';
       return;
     }
@@ -702,6 +842,7 @@
     document.getElementById('sumTotal').textContent = fmt(evalRes.finalTotal);
     document.getElementById('sumProfit').textContent = fmt(evalRes.netProfit);
     document.getElementById('sumMargin').textContent = `${evalRes.netMarginPct}%`;
+    updateScannerTicketBar(evalRes);
   }
 
   function openCheckoutModal() {
@@ -925,6 +1066,7 @@
 
   function printThermalTicket(sale) {
     const area = document.getElementById('printTicketArea');
+    area.classList.remove('print-a4');
     area.innerHTML = `
       <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
         <strong>${escapeHtml(state.storeName)}</strong><br/>
@@ -1054,7 +1196,12 @@
 
     const q = ui.stockQuery.trim().toLowerCase();
     const list = state.products.filter(p =>
-      !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || (p.supplier || '').toLowerCase().includes(q)
+      !q
+      || p.name.toLowerCase().includes(q)
+      || p.sku.toLowerCase().includes(q)
+      || (Array.isArray(p.altSkus) && p.altSkus.some(c => String(c).toLowerCase().includes(q)))
+      || p.category.toLowerCase().includes(q)
+      || (p.supplier || '').toLowerCase().includes(q)
     );
 
     const totalPages = Math.max(1, Math.ceil(list.length / ui.stockPageSize));
@@ -1071,7 +1218,7 @@
         <tr style="${p.paused ? 'opacity:0.55;' : ''}">
           <td>
             <strong>${escapeHtml(p.name)}</strong>
-            <div class="mono" style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(p.sku)} · ${escapeHtml(p.supplier || 'Sin prov.')}</div>
+            <div class="mono" style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(p.sku)}${p.altSkus?.length ? ` (+${p.altSkus.length})` : ''} · ${escapeHtml(p.supplier || 'Sin prov.')}</div>
           </td>
           <td><span class="tag tag-neutral">${escapeHtml(p.category)}</span></td>
           <td class="mono">${fmt(p.cost)}</td>
@@ -1089,7 +1236,8 @@
               : '<span style="color:var(--text-muted);">—</span>'}
           </td>
           <td>
-            <div style="display:flex;gap:5px;">
+            <div style="display:flex;gap:5px;flex-wrap:nowrap;">
+              <button type="button" class="btn btn-secondary btn-sm" data-label-prod="${p.id}" title="Generar e imprimir etiqueta con código de barras">🏷️</button>
               <button type="button" class="btn btn-secondary btn-sm" data-edit-prod="${p.id}">Editar</button>
               <button type="button" class="btn btn-ghost btn-sm" data-pause-prod="${p.id}">${p.paused ? 'Activar' : 'Pausar'}</button>
             </div>
@@ -1117,6 +1265,9 @@
       });
     }
 
+    tbody.querySelectorAll('[data-label-prod]').forEach(b => {
+      b.addEventListener('click', () => openBarcodeLabelModal(b.dataset.labelProd));
+    });
     tbody.querySelectorAll('[data-edit-prod]').forEach(b => {
       b.addEventListener('click', () => openProductFormModal(b.dataset.editProd));
     });
@@ -1343,32 +1494,62 @@
     toast(`¡1.500 productos agregados en ${ms} ms! Total: ${state.products.length.toLocaleString('es-AR')} SKUs listos en Mostrador.`);
   }
 
-  function openProductFormModal(prodId) {
+  function openProductFormModal(prodId, prefill) {
     const prod = prodId ? state.products.find(p => p.id === prodId) : null;
-    document.getElementById('formModalTitle').textContent = prod ? 'Editar producto' : 'Nuevo producto';
+    const pre = prefill || {};
+    const initialSku = prod?.sku || pre.sku || (Scanner ? Scanner.generateValidEan13('290') : ('779' + Math.floor(1000000000 + Math.random() * 8999999999)));
+    const initialInfo = Scanner ? Scanner.analyzeBarcode(initialSku) : {};
+    const defaultCost = prod?.cost ?? 2000;
+    const defaultPrice = prod?.price ?? 3000;
+
+    document.getElementById('formModalTitle').textContent = prod
+      ? 'Editar producto'
+      : pre.sku
+      ? 'Registrar producto por código de barras'
+      : 'Nuevo producto';
+
     document.getElementById('formModalBody').innerHTML = `
       <form id="prodEditForm" class="form-grid">
         <div class="form-field full">
-          <label>Nombre del producto</label>
-          <input name="name" class="input" required value="${escapeHtml(prod?.name || '')}" placeholder="Ej. Aceite de Oliva Extra Virgen 500 ml" />
-        </div>
-        <div class="form-field">
           <label>Código de barras / SKU</label>
-          <input name="sku" class="input mono" required value="${escapeHtml(prod?.sku || ('779' + Math.floor(1000000000 + Math.random() * 8999999999)))}" />
+          <div style="display:flex;gap:6px;">
+            <input id="pfSkuInput" name="sku" class="input mono" required value="${escapeHtml(initialSku)}" placeholder="Escaneá o escribí el código..." />
+            <button type="button" id="pfScanSkuBtn" class="btn btn-ink btn-sm" title="Leer código de barras con la cámara">📷 Escanear</button>
+            <button type="button" id="pfGenEanBtn" class="btn btn-secondary btn-sm" title="Generar código interno EAN-13 válido">🎲 EAN</button>
+          </div>
+          <div id="pfSkuHint" style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">
+            ${initialInfo.origin ? `Detectado: ${escapeHtml(initialInfo.formatHint)} · ${escapeHtml(initialInfo.origin)}` : 'Apto para cámara, lector USB y etiquetas propias'}
+          </div>
+        </div>
+        <div class="form-field full">
+          <label>Nombre del producto</label>
+          <input id="pfNameInput" name="name" class="input" required value="${escapeHtml(prod?.name || pre.name || '')}" placeholder="Ej. Aceite de Oliva Extra Virgen 500 ml" />
         </div>
         <div class="form-field">
           <label>Categoría</label>
-          <select name="category" class="select">
-            ${state.categories.map(c => `<option value="${escapeHtml(c)}" ${prod?.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+          <select id="pfCategorySelect" name="category" class="select">
+            ${state.categories.map(c => `<option value="${escapeHtml(c)}" ${(prod?.category || pre.category) === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            <option value="__NEW__">+ Crear nueva categoría...</option>
           </select>
+          <input id="pfNewCatInput" type="text" class="input" placeholder="Nombre de la nueva categoría" style="display:none;margin-top:6px;" />
+        </div>
+        <div class="form-field">
+          <label>Códigos alternativos / pack (opcional)</label>
+          <input name="altSkus" class="input mono" value="${escapeHtml((prod?.altSkus || []).join(', '))}" placeholder="Ej. 779000111, BOX-01" />
         </div>
         <div class="form-field">
           <label>Costo ($ ARS)</label>
-          <input name="cost" type="number" class="input mono" required value="${prod?.cost ?? 2000}" />
+          <input id="pfCostInput" name="cost" type="number" min="0" class="input mono" required value="${defaultCost}" />
         </div>
         <div class="form-field">
-          <label>Precio de venta ($ ARS)</label>
-          <input name="price" type="number" class="input mono" required value="${prod?.price ?? 3200}" />
+          <label>Precio de venta ($ ARS) <span id="pfMarginTag" class="tag tag-emerald" style="margin-left:4px;">—</span></label>
+          <input id="pfPriceInput" name="price" type="number" min="0" class="input mono" required value="${defaultPrice}" />
+          <div class="markup-chips">
+            <button type="button" class="markup-chip" data-markup="35">+35%</button>
+            <button type="button" class="markup-chip" data-markup="50">+50%</button>
+            <button type="button" class="markup-chip" data-markup="70">+70%</button>
+            <button type="button" class="markup-chip" data-markup="100">+100%</button>
+          </div>
         </div>
         <div class="form-field">
           <label>Stock actual</label>
@@ -1386,26 +1567,132 @@
           <label>Fecha vencimiento (opcional)</label>
           <input name="expiry" type="date" class="input" value="${prod?.expiry || ''}" />
         </div>
-        <div class="form-field full">
+        <div class="form-field full" style="gap:7px;">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-            <input name="byWeight" type="checkbox" ${prod?.byWeight ? 'checked' : ''} />
+            <input name="byWeight" type="checkbox" ${prod?.byWeight || initialInfo.isScaleLabel ? 'checked' : ''} />
             Se vende por peso / balanza (kg)
           </label>
+          ${!prod ? `
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--accent-emerald-ink);font-weight:700;">
+              <input name="addToCartAfter" type="checkbox" ${pre.addToCartAfter ? 'checked' : ''} />
+              Agregar automáticamente al ticket actual al guardar
+            </label>
+          ` : ''}
         </div>
         <div class="form-field full">
-          <button type="submit" class="btn btn-primary" style="width:100%;">Guardar producto</button>
+          <button type="submit" class="btn btn-primary" style="width:100%;">💾 Guardar producto</button>
         </div>
       </form>
     `;
     openModal('formModal');
 
+    const skuInput = document.getElementById('pfSkuInput');
+    const nameInput = document.getElementById('pfNameInput');
+    const skuHint = document.getElementById('pfSkuHint');
+    const catSel = document.getElementById('pfCategorySelect');
+    const newCatInp = document.getElementById('pfNewCatInput');
+    const costInp = document.getElementById('pfCostInput');
+    const priceInp = document.getElementById('pfPriceInput');
+    const marginTag = document.getElementById('pfMarginTag');
+
+    const updateMarginBadge = () => {
+      const c = Number(costInp.value) || 0;
+      const p = Number(priceInp.value) || 0;
+      if (p <= 0) {
+        marginTag.textContent = '0%';
+        marginTag.className = 'tag tag-neutral';
+        return;
+      }
+      const mPct = ((p - c) / p) * 100;
+      marginTag.textContent = `Margen ${mPct.toFixed(0)}%`;
+      marginTag.className = `tag ${mPct < 20 ? 'tag-danger' : mPct < 30 ? 'tag-amber' : 'tag-emerald'}`;
+    };
+    updateMarginBadge();
+    costInp?.addEventListener('input', updateMarginBadge);
+    priceInp?.addEventListener('input', updateMarginBadge);
+
+    document.querySelectorAll('#prodEditForm [data-markup]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = Number(costInp.value) || 0;
+        const pct = Number(btn.dataset.markup) || 50;
+        if (c > 0) {
+          priceInp.value = Math.max(50, Math.round((c * (1 + pct / 100)) / 50) * 50);
+          updateMarginBadge();
+        }
+      });
+    });
+
+    catSel?.addEventListener('change', () => {
+      const isNew = catSel.value === '__NEW__';
+      newCatInp.style.display = isNew ? 'block' : 'none';
+      if (isNew) newCatInp.focus();
+    });
+
+    const checkSkuAndLookup = async (code) => {
+      const clean = String(code || '').trim();
+      if (!clean) return;
+      const existing = skuIndex.get(clean.toLowerCase());
+      if (existing && (!prod || existing.id !== prod.id)) {
+        skuHint.innerHTML = `<span style="color:var(--accent-danger);font-weight:700;">⚠ Este código ya pertenece a "${escapeHtml(existing.name)}"</span>`;
+        return;
+      }
+      const info = Scanner ? Scanner.analyzeBarcode(clean) : {};
+      skuHint.textContent = info.origin ? `Detectado: ${info.formatHint} · ${info.origin}` : `Código ${clean} listo para guardar`;
+      if (Scanner && !nameInput.value.trim() && /^\d{8,14}$/.test(clean)) {
+        skuHint.textContent = '🔎 Buscando nombre del producto por código de barras...';
+        const online = await Scanner.lookupOnlineProduct(clean, state.categories);
+        if (online && !nameInput.value.trim()) {
+          nameInput.value = online.name;
+          if (online.suggestedCategory && catSel) catSel.value = online.suggestedCategory;
+          skuHint.innerHTML = `<span style="color:var(--accent-emerald);font-weight:700;">✨ Identificado automáticamente (${escapeHtml(online.source)}) — revisá costo y precio</span>`;
+        } else {
+          skuHint.textContent = info.origin ? `Detectado: ${info.formatHint} · ${info.origin}` : `Código ${clean} listo para guardar`;
+        }
+      }
+    };
+
+    if (pre.sku && !prod) {
+      checkSkuAndLookup(pre.sku);
+      setTimeout(() => nameInput?.focus(), 60);
+    }
+
+    skuInput?.addEventListener('change', () => checkSkuAndLookup(skuInput.value));
+
+    document.getElementById('pfGenEanBtn')?.addEventListener('click', () => {
+      const ean = Scanner ? Scanner.generateValidEan13('290') : ('290' + Math.floor(1000000000 + Math.random() * 8999999999));
+      skuInput.value = ean;
+      skuHint.textContent = 'Código EAN-13 interno válido generado (podés imprimir su etiqueta en Stock)';
+    });
+
+    document.getElementById('pfScanSkuBtn')?.addEventListener('click', () => {
+      Scanner?.unlockAudio();
+      openBarcodeScanner({
+        mode: 'pick',
+        onPick: (scannedCode) => {
+          skuInput.value = scannedCode;
+          checkSkuAndLookup(scannedCode);
+          toast(`Código ${scannedCode} cargado en el formulario`);
+        }
+      });
+    });
+
     document.getElementById('prodEditForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
+      let category = fd.get('category');
+      if (category === '__NEW__') {
+        const customCat = (newCatInp.value || '').trim();
+        category = customCat || state.categories[0] || 'General';
+      }
+      const altSkus = String(fd.get('altSkus') || '')
+        .split(/[,;\s]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
       const data = {
         name: fd.get('name').trim(),
         sku: fd.get('sku').trim(),
-        category: fd.get('category'),
+        altSkus,
+        category,
         cost: Number(fd.get('cost')) || 0,
         price: Number(fd.get('price')) || 0,
         stock: Number(fd.get('stock')) || 0,
@@ -1414,15 +1701,21 @@
         expiry: fd.get('expiry') || null,
         byWeight: fd.get('byWeight') === 'on'
       };
+      let savedProd = prod;
       if (prod) {
         Object.assign(prod, data);
       } else {
-        state.products.unshift({ id: 'p-' + Date.now(), dailyAvg: 1.5, lastSoldDaysAgo: 0, paused: false, ...data });
+        savedProd = { id: 'p-' + Date.now(), dailyAvg: 1.5, lastSoldDaysAgo: 0, paused: false, ...data };
+        state.products.unshift(savedProd);
       }
       saveState();
       closeModal('formModal');
+      if (!prod && fd.get('addToCartAfter') === 'on' && savedProd) {
+        if (ui.activeTab !== 'pos') switchTab('pos');
+        addToCart(savedProd.id, savedProd.byWeight ? 0.5 : 1);
+      }
       renderAll();
-      toast(prod ? 'Producto actualizado' : 'Producto agregado al inventario');
+      toast(prod ? 'Producto actualizado' : 'Producto y código guardados en tu catálogo');
     });
   }
 
@@ -2091,6 +2384,766 @@
     renderCatalogTab();
     toast('¡Entró un pedido nuevo desde el Catálogo Express!');
   }
+
+  /* ========================================================================
+     MODULE 7: ESCÁNER DE CÁMARA REAL (COBRAR · IDENTIFICAR · STOCK / ALTA)
+     ======================================================================== */
+  function stopCameraScanner() {
+    if (scannerSession) {
+      scannerSession.stop();
+      scannerSession = null;
+    }
+  }
+
+  function updateScannerMuteBtn() {
+    const btn = document.getElementById('scannerMuteBtn');
+    if (!btn || !Scanner) return;
+    const muted = Scanner.isMuted();
+    btn.textContent = muted ? '🔇' : '🔊';
+    btn.title = muted ? 'Sonido silenciado (tocá para activar)' : 'Sonido activo (tocá para silenciar)';
+  }
+
+  function updateScannerModeUI() {
+    const mode = scannerState.mode;
+    const isPick = mode === 'pick';
+    const tabs = document.getElementById('scannerModeTabs');
+    const badge = document.getElementById('scannerModeBadge');
+    const title = document.getElementById('scannerModalTitle');
+    const contWrap = document.getElementById('scannerContinuousWrap');
+    const labels = {
+      pos: { title: 'Escáner POS · Cobrar', badge: 'Cobrar', cls: 'tag tag-emerald' },
+      lookup: { title: 'Identificar Producto', badge: 'Consulta', cls: 'tag tag-neutral' },
+      stock: { title: 'Cargar Stock / Alta', badge: 'Stock', cls: 'tag tag-promo' },
+      pick: { title: 'Leer Código de Barras', badge: 'Capturar SKU', cls: 'tag tag-amber' }
+    };
+    const meta = labels[mode] || labels.pos;
+    if (title) title.textContent = meta.title;
+    if (badge) {
+      badge.textContent = meta.badge;
+      badge.className = meta.cls;
+    }
+    if (tabs) tabs.style.display = isPick ? 'none' : 'grid';
+    if (contWrap) contWrap.style.display = isPick ? 'none' : 'inline-flex';
+
+    document.querySelectorAll('#scannerModeTabs [data-scan-mode]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.scanMode === mode);
+    });
+    updateScannerTicketBar();
+    renderScannerRecent();
+  }
+
+  function updateScannerTicketBar(evalResOpt) {
+    const bar = document.getElementById('scannerTicketBar');
+    if (!bar) return;
+    const show = scannerState.mode === 'pos' && ui.cart.length > 0;
+    bar.style.display = show ? 'flex' : 'none';
+    if (!show) return;
+
+    const evalRes = evalResOpt || PromoEngine.evaluateCart(ui.cart, state.products, state.promos, {
+      paymentMethod: ui.paymentMethod,
+      couponCode: ui.couponCode
+    });
+    const units = ui.cart.reduce((s, c) => s + (c.byWeight ? 1 : c.qty), 0);
+    const countEl = document.getElementById('scannerTicketCount');
+    const totalEl = document.getElementById('scannerTicketTotal');
+    if (countEl) countEl.textContent = `${units} ítem(s) en ticket${evalRes.totalDiscount > 0 ? ` · Ahorro ${fmt(evalRes.totalDiscount)}` : ''}`;
+    if (totalEl) totalEl.textContent = fmt(evalRes.finalTotal);
+  }
+
+  function renderScannerRecent() {
+    const wrap = document.getElementById('scannerRecentWrap');
+    const listEl = document.getElementById('scannerRecentList');
+    if (!wrap || !listEl) return;
+    if (scannerState.mode === 'pick' || !ui.recentScans.length) {
+      wrap.style.display = 'none';
+      return;
+    }
+    wrap.style.display = 'block';
+    listEl.innerHTML = ui.recentScans.slice(0, 5).map(item => `
+      <button type="button" class="scanner-recent-chip" data-recent-sku="${escapeHtml(item.sku)}">
+        <span>${escapeHtml(item.name)}</span>
+        <strong class="mono">${fmt(item.price)}</strong>
+      </button>
+    `).join('');
+    listEl.querySelectorAll('[data-recent-sku]').forEach(btn => {
+      btn.addEventListener('click', () => handleScannedBarcode(btn.dataset.recentSku, 'RECENT'));
+    });
+  }
+
+  function flashScannerViewport(kind) {
+    const vp = document.getElementById('scannerViewport');
+    if (!vp) return;
+    vp.classList.remove('flash-ok', 'flash-new');
+    void vp.offsetWidth;
+    vp.classList.add(kind === 'new' ? 'flash-new' : 'flash-ok');
+    setTimeout(() => vp.classList.remove('flash-ok', 'flash-new'), 520);
+  }
+
+  function bindScannerModalEvents() {
+    document.getElementById('closeScannerModalBtn')?.addEventListener('click', () => closeModal('scannerModal'));
+
+    document.getElementById('scannerMuteBtn')?.addEventListener('click', () => {
+      if (!Scanner) return;
+      Scanner.setMuted(!Scanner.isMuted());
+      updateScannerMuteBtn();
+      if (!Scanner.isMuted()) Scanner.playBeep('ok');
+    });
+
+    document.querySelectorAll('#scannerModeTabs [data-scan-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        scannerState.mode = btn.dataset.scanMode;
+        scannerState.onPick = null;
+        document.getElementById('scannerResultPanel').innerHTML = '';
+        scannerSession?.resume();
+        updateScannerModeUI();
+      });
+    });
+
+    document.getElementById('scannerTorchBtn')?.addEventListener('click', async () => {
+      await scannerSession?.toggleTorch();
+    });
+
+    document.getElementById('scannerSwitchCamBtn')?.addEventListener('click', async () => {
+      const statusEl = document.getElementById('scannerStatusText');
+      if (statusEl) statusEl.textContent = 'Cambiando cámara...';
+      await scannerSession?.switchCamera();
+    });
+
+    document.getElementById('scannerPhotoInput')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file || !Scanner) return;
+      const statusEl = document.getElementById('scannerStatusText');
+      if (statusEl) statusEl.textContent = 'Analizando foto en busca de código de barras...';
+      try {
+        const hit = await Scanner.decodeImageFile(file);
+        if (hit && hit.rawValue) {
+          if (statusEl) statusEl.textContent = `Código leído desde foto: ${hit.rawValue}`;
+          handleScannedBarcode(hit.rawValue, hit.format || 'PHOTO');
+        } else {
+          Scanner.playBeep('error');
+          if (statusEl) statusEl.textContent = 'No se detectó un código nítido en la foto. Acercá un poco más o ingresalo manual.';
+          toast('No se detectó código de barras en la foto');
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = err.message || 'Error al analizar la foto';
+      }
+    });
+
+    document.getElementById('scannerManualForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('scannerManualInput');
+      const code = (inp?.value || '').trim();
+      if (!code) return;
+      inp.value = '';
+      Scanner?.unlockAudio();
+      handleScannedBarcode(code, 'MANUAL');
+    });
+
+    document.getElementById('scannerGoCheckoutBtn')?.addEventListener('click', () => {
+      closeModal('scannerModal');
+      if (ui.activeTab !== 'pos') switchTab('pos');
+      openCheckoutModal();
+    });
+  }
+
+  async function openBarcodeScanner(opts) {
+    const cfg = opts || {};
+    scannerState.mode = cfg.mode || 'pos';
+    scannerState.onPick = typeof cfg.onPick === 'function' ? cfg.onPick : null;
+    scannerState.activeCode = null;
+
+    const resultPanel = document.getElementById('scannerResultPanel');
+    const statusEl = document.getElementById('scannerStatusText');
+    const torchBtn = document.getElementById('scannerTorchBtn');
+    const switchBtn = document.getElementById('scannerSwitchCamBtn');
+    const videoEl = document.getElementById('scannerVideo');
+
+    if (resultPanel) resultPanel.innerHTML = '';
+    if (statusEl) statusEl.textContent = 'Solicitando permiso de cámara trasera...';
+    if (torchBtn) torchBtn.style.display = 'none';
+    if (switchBtn) switchBtn.style.display = 'none';
+
+    updateScannerMuteBtn();
+    updateScannerModeUI();
+    openModal('scannerModal');
+
+    if (!Scanner || !videoEl) {
+      if (statusEl) statusEl.textContent = 'Módulo escáner no disponible. Usá el ingreso manual.';
+      return;
+    }
+
+    stopCameraScanner();
+    scannerSession = Scanner.createCameraSession(videoEl, {
+      onStatus: (msg) => {
+        if (statusEl) statusEl.textContent = msg;
+      },
+      onError: (msg) => {
+        if (statusEl) statusEl.textContent = msg;
+      },
+      onTorchChange: (isOn, supported) => {
+        if (!torchBtn) return;
+        torchBtn.style.display = supported ? 'inline-flex' : 'none';
+        torchBtn.classList.toggle('active', isOn);
+      },
+      onDevicesChange: (devices) => {
+        if (!switchBtn) return;
+        switchBtn.style.display = devices && devices.length > 1 ? 'inline-flex' : 'none';
+      },
+      onDetect: (code, format) => {
+        handleScannedBarcode(code, format);
+      }
+    });
+
+    await scannerSession.start();
+  }
+
+  function handleScannedBarcode(rawCode, format) {
+    const code = String(rawCode || '').trim();
+    if (!code) return;
+    scannerState.activeCode = code;
+
+    // Single-pick mode (e.g. scanning SKU directly into New/Edit Product modal)
+    if (scannerState.mode === 'pick') {
+      Scanner?.playBeep('ok');
+      Scanner?.vibrate(55);
+      flashScannerViewport('ok');
+      const cb = scannerState.onPick;
+      closeModal('scannerModal');
+      if (cb) cb(code, format);
+      return;
+    }
+
+    const { product, weightKg, info } = findProductByBarcode(code);
+    const continuous = Boolean(document.getElementById('scannerContinuousChk')?.checked);
+
+    if (product) {
+      Scanner?.playBeep('ok');
+      Scanner?.vibrate(55);
+      flashScannerViewport('ok');
+
+      // Record in recent session scans
+      ui.recentScans = [
+        { id: product.id, sku: product.sku, name: product.name, price: product.price },
+        ...ui.recentScans.filter(x => x.id !== product.id)
+      ].slice(0, 6);
+      renderScannerRecent();
+
+      if (scannerState.mode === 'pos') {
+        if (product.paused) {
+          toast(`${product.name} está pausado`);
+          renderScannerFoundProduct(product, { mode: 'pos', statusMsg: 'Producto pausado en caja', isWarning: true });
+          return;
+        }
+        if (product.stock <= 0 && !product.isService) {
+          toast(`Sin stock de ${product.name}`);
+          renderScannerFoundProduct(product, { mode: 'pos', statusMsg: 'Sin stock disponible', isWarning: true });
+          return;
+        }
+
+        if (weightKg) {
+          addToCart(product.id, weightKg);
+          renderScannerFoundProduct(product, { mode: 'pos', statusMsg: `✓ Balanza: +${weightKg.toFixed(3)} kg sumado al ticket` });
+          if (!continuous) scannerSession?.pause();
+        } else if (product.byWeight || (Array.isArray(product.variants) && product.variants.length > 0)) {
+          scannerSession?.pause();
+          renderScannerFoundProduct(product, { mode: 'pos', askOption: true, statusMsg: 'Elegí peso / variante para sumar al ticket' });
+        } else {
+          addToCart(product.id, 1);
+          renderScannerFoundProduct(product, { mode: 'pos', statusMsg: '✓ Identificado y sumado (+1) al ticket' });
+          if (!continuous) scannerSession?.pause();
+        }
+      } else if (scannerState.mode === 'lookup') {
+        if (!continuous) scannerSession?.pause();
+        renderScannerFoundProduct(product, { mode: 'lookup', statusMsg: 'Producto identificado en tu catálogo' });
+      } else if (scannerState.mode === 'stock') {
+        scannerSession?.pause();
+        renderScannerFoundProduct(product, { mode: 'stock', statusMsg: 'Producto encontrado — actualizá stock o precio' });
+      }
+      return;
+    }
+
+    // UNKNOWN BARCODE -> Pause camera & let merchant register Código + Producto in seconds!
+    Scanner?.playBeep('new');
+    Scanner?.vibrate([45, 45, 65]);
+    flashScannerViewport('new');
+    scannerSession?.pause();
+    renderScannerUnknownCode(code, info);
+  }
+
+  function renderScannerFoundProduct(prod, opts) {
+    const panel = document.getElementById('scannerResultPanel');
+    if (!panel) return;
+    const mode = opts.mode || scannerState.mode;
+    const promoTag = getPromoTagForProduct(prod);
+    const marginPct = prod.price > 0 ? ((prod.price - prod.cost) / prod.price) * 100 : 0;
+
+    let extraBody = '';
+    if (opts.askOption && prod.byWeight) {
+      extraBody = `
+        <div style="margin-top:10px;">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">Seleccioná peso (${fmt(prod.price)}/kg):</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            ${[0.25, 0.35, 0.5, 0.75, 1].map(kg => `<button type="button" class="btn btn-secondary btn-sm" data-scan-kg="${kg}">${kg >= 1 ? '1 kg' : `${kg * 1000} g`}</button>`).join('')}
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input id="scanCustomKg" type="number" step="0.05" min="0.05" value="0.400" class="input mono" placeholder="Kg exactos" />
+            <button type="button" id="scanConfirmKgBtn" class="btn btn-primary btn-sm">Agregar</button>
+          </div>
+        </div>
+      `;
+    } else if (opts.askOption && Array.isArray(prod.variants) && prod.variants.length) {
+      extraBody = `
+        <div style="margin-top:10px;">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">Elegí talle / variante:</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${prod.variants.map(v => `<button type="button" class="btn btn-secondary btn-sm" data-scan-var="${escapeHtml(v)}">${escapeHtml(v)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    } else if (mode === 'stock') {
+      extraBody = `
+        <form id="scannerRestockForm" class="scanner-quick-form" style="margin-top:10px;">
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Sumar stock (+)</label>
+              <input name="addStock" type="number" step="0.01" value="10" class="input mono" required />
+            </div>
+            <div class="form-field">
+              <label>Nuevo costo ($)</label>
+              <input name="cost" type="number" min="0" value="${prod.cost}" class="input mono" required />
+            </div>
+            <div class="form-field">
+              <label>Precio venta ($)</label>
+              <input name="price" type="number" min="0" value="${prod.price}" class="input mono" required />
+            </div>
+            <div class="form-field" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary btn-sm" style="height:40px;">✓ Actualizar y seguir</button>
+            </div>
+          </div>
+        </form>
+      `;
+    }
+
+    const cartItem = ui.cart.find(c => c.productId === prod.id);
+    const inCartQty = cartItem ? cartItem.qty : 0;
+
+    const actionsHtml = mode === 'stock'
+      ? `
+        <button type="button" id="scanResLabelBtn" class="btn btn-secondary btn-sm">🏷️ Etiqueta</button>
+        <button type="button" id="scanResEditBtn" class="btn btn-ghost btn-sm">Editar ficha</button>
+        <button type="button" id="scanResResumeBtn" class="btn btn-ghost btn-sm">Siguiente 📷</button>
+      `
+      : `
+        <button type="button" id="scanResAddMoreBtn" class="btn btn-primary btn-sm">+1 al ticket${inCartQty > 0 ? ` (${prod.byWeight ? inCartQty.toFixed(2) : inCartQty})` : ''}</button>
+        ${inCartQty > 0 ? `<button type="button" id="scanResRemoveOneBtn" class="btn btn-secondary btn-sm" title="Restar 1 del ticket">−1</button>` : ''}
+        <button type="button" id="scanResEditBtn" class="btn btn-secondary btn-sm">✏️ Editar</button>
+        <button type="button" id="scanResLabelBtn" class="btn btn-secondary btn-sm">🏷️ Etiqueta</button>
+        ${mode === 'lookup' ? `<button type="button" id="scanResPlus5Btn" class="btn btn-ghost btn-sm">+5 Stock</button>` : ''}
+        <button type="button" id="scanResResumeBtn" class="btn btn-ghost btn-sm">Seguir 📷</button>
+      `;
+
+    panel.innerHTML = `
+      <div class="scanner-result-card ${opts.isWarning ? 'warn' : 'found'}">
+        <div class="scanner-result-head">
+          <span class="tag ${opts.isWarning ? 'tag-danger' : 'tag-emerald'}">${escapeHtml(opts.statusMsg || 'Identificado')}</span>
+          <span class="mono" style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(prod.sku)}</span>
+        </div>
+        <div class="scanner-result-main">
+          <div>
+            <div class="scanner-prod-title">${escapeHtml(prod.name)}</div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:2px;">
+              ${escapeHtml(prod.category)} · Stock: <strong class="mono">${fmtQty(prod.stock, prod.byWeight)}</strong>
+              ${mode === 'lookup' ? ` · Costo: <span class="mono">${fmt(prod.cost)}</span> · Margen: <strong>${marginPct.toFixed(0)}%</strong>` : ''}
+              ${promoTag ? ` · <span class="tag tag-promo">${escapeHtml(promoTag)}</span>` : ''}
+            </div>
+          </div>
+          <div class="scanner-prod-price mono">${fmt(prod.price)}${prod.byWeight ? '<small>/kg</small>' : ''}</div>
+        </div>
+        ${extraBody}
+        <div class="scanner-result-actions">${actionsHtml}</div>
+      </div>
+    `;
+
+    panel.querySelectorAll('[data-scan-kg]').forEach(b => {
+      b.addEventListener('click', () => {
+        const kg = Number(b.dataset.scanKg);
+        addToCart(prod.id, kg);
+        toast(`Agregado ${prod.name} (${kg} kg)`);
+        scannerSession?.resume();
+        renderScannerFoundProduct(prod, { mode: 'pos', statusMsg: `✓ Sumado ${kg} kg al ticket` });
+      });
+    });
+    document.getElementById('scanConfirmKgBtn')?.addEventListener('click', () => {
+      const kg = Number(document.getElementById('scanCustomKg')?.value);
+      if (kg > 0) {
+        addToCart(prod.id, kg);
+        toast(`Agregado ${prod.name} (${kg} kg)`);
+        scannerSession?.resume();
+        renderScannerFoundProduct(prod, { mode: 'pos', statusMsg: `✓ Sumado ${kg} kg al ticket` });
+      }
+    });
+    panel.querySelectorAll('[data-scan-var]').forEach(b => {
+      b.addEventListener('click', () => {
+        addToCart(prod.id, 1, b.dataset.scanVar);
+        toast(`Agregado ${prod.name} (${b.dataset.scanVar})`);
+        scannerSession?.resume();
+        renderScannerFoundProduct(prod, { mode: 'pos', statusMsg: `✓ Sumado (${b.dataset.scanVar}) al ticket` });
+      });
+    });
+
+    document.getElementById('scannerRestockForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const addQty = Number(fd.get('addStock')) || 0;
+      prod.stock = Math.max(0, Number((prod.stock + addQty).toFixed(3)));
+      prod.cost = Number(fd.get('cost')) || prod.cost;
+      prod.price = Number(fd.get('price')) || prod.price;
+      saveState();
+      renderAll();
+      Scanner?.playBeep('ok');
+      toast(`Stock actualizado: ${prod.name} ahora tiene ${fmtQty(prod.stock, prod.byWeight)}`);
+      panel.innerHTML = `<div class="scanner-result-card found"><div style="font-size:0.84rem;font-weight:700;color:var(--accent-emerald-ink);">✓ Guardado: ${escapeHtml(prod.name)} → Stock ${fmtQty(prod.stock, prod.byWeight)} (${fmt(prod.price)}). Apuntá al siguiente producto.</div></div>`;
+      scannerSession?.resume();
+    });
+
+    document.getElementById('scanResAddMoreBtn')?.addEventListener('click', () => {
+      Scanner?.playBeep('ok');
+      addToCart(prod.id, prod.byWeight ? 0.5 : 1);
+      toast(`+1 ${prod.name} agregado al ticket`);
+      renderScannerFoundProduct(prod, { mode, statusMsg: '✓ Sumado al ticket' });
+    });
+    document.getElementById('scanResRemoveOneBtn')?.addEventListener('click', () => {
+      const idx = ui.cart.findIndex(c => c.productId === prod.id);
+      if (idx !== -1) {
+        const step = ui.cart[idx].byWeight ? 0.25 : 1;
+        ui.cart[idx].qty = Number((ui.cart[idx].qty - step).toFixed(3));
+        if (ui.cart[idx].qty <= 0) ui.cart.splice(idx, 1);
+        renderPosCart();
+        toast(`Quitado de ${prod.name} del ticket`);
+        renderScannerFoundProduct(prod, { mode, statusMsg: 'Cantidad actualizada en ticket' });
+      }
+    });
+    document.getElementById('scanResPlus5Btn')?.addEventListener('click', () => {
+      prod.stock = Number((prod.stock + 5).toFixed(3));
+      saveState();
+      renderAll();
+      toast(`+5 unidades sumadas a ${prod.name}`);
+      renderScannerFoundProduct(prod, { mode, statusMsg: '✓ +5 stock guardado' });
+    });
+    document.getElementById('scanResEditBtn')?.addEventListener('click', () => {
+      closeModal('scannerModal');
+      openProductFormModal(prod.id);
+    });
+    document.getElementById('scanResLabelBtn')?.addEventListener('click', () => {
+      closeModal('scannerModal');
+      openBarcodeLabelModal(prod.id);
+    });
+    document.getElementById('scanResResumeBtn')?.addEventListener('click', () => {
+      panel.innerHTML = '';
+      scannerSession?.resume();
+    });
+  }
+
+  function renderScannerUnknownCode(code, info) {
+    const panel = document.getElementById('scannerResultPanel');
+    if (!panel) return;
+    const isPos = scannerState.mode === 'pos';
+
+    panel.innerHTML = `
+      <div class="scanner-result-card unknown">
+        <div class="scanner-result-head">
+          <span class="tag tag-promo">🆕 Código nuevo — Guardar producto</span>
+          <span class="mono" style="font-size:0.78rem;font-weight:700;">${escapeHtml(code)}</span>
+        </div>
+        <div id="scanLookupStatus" style="font-size:0.77rem;color:var(--text-secondary);margin:4px 0 10px;">
+          ${info?.origin ? `${escapeHtml(info.formatHint)} · ${escapeHtml(info.origin)} · ` : ''}Completá los datos para guardarlo en tu catálogo y escanearlo siempre.
+        </div>
+
+        <form id="scannerQuickAddForm" class="form-grid">
+          <div class="form-field full">
+            <label>Nombre del producto *</label>
+            <input id="sqName" name="name" class="input" required placeholder="Ej. Galletitas Chocolinas 170 g" />
+          </div>
+          <div class="form-field">
+            <label>Categoría</label>
+            <select id="sqCategory" name="category" class="select">
+              ${state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+              <option value="__NEW__">+ Nueva categoría...</option>
+            </select>
+            <input id="sqNewCat" type="text" class="input" placeholder="Nombre categoría" style="display:none;margin-top:5px;" />
+          </div>
+          <div class="form-field">
+            <label>Stock inicial</label>
+            <input name="stock" type="number" step="0.01" value="10" class="input mono" required />
+          </div>
+          <div class="form-field">
+            <label>Costo ($ ARS)</label>
+            <input id="sqCost" name="cost" type="number" min="0" value="1500" class="input mono" required />
+          </div>
+          <div class="form-field">
+            <label>Precio venta ($) <span id="sqMargin" class="tag tag-emerald">35%</span></label>
+            <input id="sqPrice" name="price" type="number" min="0" value="2300" class="input mono" required />
+            <div class="markup-chips">
+              <button type="button" class="markup-chip" data-sq-markup="35">+35%</button>
+              <button type="button" class="markup-chip" data-sq-markup="50">+50%</button>
+              <button type="button" class="markup-chip" data-sq-markup="70">+70%</button>
+            </div>
+          </div>
+          <div class="form-field full" style="gap:6px;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.8rem;">
+              <input name="byWeight" type="checkbox" ${info?.isScaleLabel ? 'checked' : ''} />
+              Se vende por peso / balanza (kg)
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.82rem;color:var(--accent-emerald-ink);font-weight:700;">
+              <input name="addToCart" type="checkbox" ${isPos ? 'checked' : ''} />
+              Sumar al ticket actual al guardar (listo para cobrar)
+            </label>
+          </div>
+          <div class="form-field full" style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+            <button type="submit" class="btn btn-primary">💾 Guardar código y producto</button>
+            <button type="button" id="sqCancelBtn" class="btn btn-ghost btn-sm">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    `;
+
+    const nameEl = document.getElementById('sqName');
+    const catEl = document.getElementById('sqCategory');
+    const newCatEl = document.getElementById('sqNewCat');
+    const costEl = document.getElementById('sqCost');
+    const priceEl = document.getElementById('sqPrice');
+    const marginEl = document.getElementById('sqMargin');
+    const lookupEl = document.getElementById('scanLookupStatus');
+
+    const syncSqMargin = () => {
+      const c = Number(costEl.value) || 0;
+      const p = Number(priceEl.value) || 0;
+      const pct = p > 0 ? ((p - c) / p) * 100 : 0;
+      marginEl.textContent = `${pct.toFixed(0)}%`;
+      marginEl.className = `tag ${pct < 20 ? 'tag-danger' : pct < 30 ? 'tag-amber' : 'tag-emerald'}`;
+    };
+    syncSqMargin();
+    costEl?.addEventListener('input', syncSqMargin);
+    priceEl?.addEventListener('input', syncSqMargin);
+
+    panel.querySelectorAll('[data-sq-markup]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = Number(costEl.value) || 0;
+        const pct = Number(btn.dataset.sqMarkup) || 50;
+        if (c > 0) {
+          priceEl.value = Math.max(50, Math.round((c * (1 + pct / 100)) / 50) * 50);
+          syncSqMargin();
+        }
+      });
+    });
+
+    catEl?.addEventListener('change', () => {
+      const isNew = catEl.value === '__NEW__';
+      newCatEl.style.display = isNew ? 'block' : 'none';
+      if (isNew) newCatEl.focus();
+    });
+
+    // Background online auto-identification (never blocks offline usage!)
+    if (Scanner && /^\d{8,14}$/.test(code) && navigator.onLine) {
+      if (lookupEl) lookupEl.textContent = '🔎 Buscando nombre del producto automáticamente por código de barras...';
+      Scanner.lookupOnlineProduct(code, state.categories).then(res => {
+        if (scannerState.activeCode !== code) return;
+        if (res && nameEl && !nameEl.value.trim()) {
+          nameEl.value = res.name;
+          if (res.suggestedCategory && catEl) catEl.value = res.suggestedCategory;
+          if (lookupEl) lookupEl.innerHTML = `<span style="color:var(--accent-emerald);font-weight:700;">✨ ¡Autocompletado desde ${escapeHtml(res.source)}! Revisá tu costo y precio de venta.</span>`;
+        } else if (lookupEl) {
+          lookupEl.textContent = `${info?.origin ? `${info.formatHint} · ${info.origin} · ` : ''}Completá nombre y precio una sola vez: quedará guardado para siempre.`;
+        }
+      }).catch(() => {});
+    }
+
+    document.getElementById('sqCancelBtn')?.addEventListener('click', () => {
+      panel.innerHTML = '';
+      scannerSession?.resume();
+    });
+
+    document.getElementById('scannerQuickAddForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      let category = fd.get('category');
+      if (category === '__NEW__') {
+        category = (newCatEl.value || '').trim() || state.categories[0] || 'General';
+      }
+      const newProd = {
+        id: 'p-' + Date.now(),
+        sku: code,
+        altSkus: [],
+        name: String(fd.get('name') || '').trim(),
+        category,
+        cost: Number(fd.get('cost')) || 0,
+        price: Number(fd.get('price')) || 0,
+        stock: Number(fd.get('stock')) || 10,
+        minStock: 5,
+        dailyAvg: 1.5,
+        lastSoldDaysAgo: 0,
+        byWeight: fd.get('byWeight') === 'on',
+        expiry: null,
+        supplier: state.suppliers?.[0]?.name || '',
+        paused: false
+      };
+
+      state.products.unshift(newProd);
+      saveState();
+
+      const shouldAdd = fd.get('addToCart') === 'on';
+      if (shouldAdd) {
+        addToCart(newProd.id, newProd.byWeight ? (info?.scaleWeightKg || 0.5) : 1);
+      }
+
+      ui.recentScans = [
+        { id: newProd.id, sku: newProd.sku, name: newProd.name, price: newProd.price },
+        ...ui.recentScans.filter(x => x.id !== newProd.id)
+      ].slice(0, 6);
+
+      renderAll();
+      renderScannerRecent();
+      updateScannerTicketBar();
+      Scanner?.playBeep('ok');
+      toast(`¡${newProd.name} guardado${shouldAdd ? ' y sumado al ticket' : ''}!`);
+
+      renderScannerFoundProduct(newProd, {
+        mode: scannerState.mode,
+        statusMsg: shouldAdd ? '✓ Guardado en catálogo y sumado al ticket' : '✓ Guardado en tu catálogo'
+      });
+      if (document.getElementById('scannerContinuousChk')?.checked) {
+        scannerSession?.resume();
+      }
+    });
+  }
+
+  /* ========================================================================
+     MODULE 8: ETIQUETAS DE CÓDIGO DE BARRAS IMPRIMIBLES (80MM / A4 / PNG)
+     ======================================================================== */
+  function openBarcodeLabelModal(prodId) {
+    const prod = state.products.find(p => p.id === prodId);
+    if (!prod || !Scanner) return;
+
+    const body = document.getElementById('barcodeLabelBody');
+    document.getElementById('barcodeLabelTitle').textContent = `Etiqueta · ${prod.name}`;
+
+    const renderPreview = (showPrice) => {
+      const svg = Scanner.generateBarcodeSvg(prod.sku, { height: 56, scale: 2 });
+      const box = document.getElementById('labelPreviewBox');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="barcode-label-card">
+          <div class="bl-store">${escapeHtml(state.storeName)}</div>
+          <div class="bl-name">${escapeHtml(prod.name)}</div>
+          ${showPrice ? `<div class="bl-price mono">${fmt(prod.price)}${prod.byWeight ? ' /kg' : ''}</div>` : ''}
+          <div class="bl-svg">${svg}</div>
+        </div>
+      `;
+    };
+
+    body.innerHTML = `
+      <div id="labelPreviewBox" style="margin-bottom:14px;"></div>
+      <div class="form-grid" style="margin-bottom:14px;">
+        <div class="form-field">
+          <label for="labelCopiesSelect">Cantidad de etiquetas a imprimir</label>
+          <select id="labelCopiesSelect" class="select">
+            <option value="1">1 etiqueta (impresora térmica 80mm / individual)</option>
+            <option value="4">4 etiquetas (hoja A4)</option>
+            <option value="8" selected>8 etiquetas (hoja A4)</option>
+            <option value="12">12 etiquetas (hoja A4)</option>
+          </select>
+        </div>
+        <div class="form-field" style="justify-content:flex-end;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;height:40px;">
+            <input id="labelShowPriceChk" type="checkbox" checked />
+            Mostrar precio grande
+          </label>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" id="printBarcodeLabelBtn" class="btn btn-primary">🖨️ Imprimir etiqueta(s)</button>
+        <button type="button" id="downloadBarcodeLabelBtn" class="btn btn-secondary">⬇️ Descargar PNG</button>
+      </div>
+    `;
+
+    renderPreview(true);
+    openModal('barcodeLabelModal');
+
+    const priceChk = document.getElementById('labelShowPriceChk');
+    priceChk?.addEventListener('change', () => renderPreview(priceChk.checked));
+
+    document.getElementById('printBarcodeLabelBtn')?.addEventListener('click', () => {
+      const copies = Number(document.getElementById('labelCopiesSelect')?.value) || 1;
+      const showPrice = Boolean(priceChk?.checked);
+      const svg = Scanner.generateBarcodeSvg(prod.sku, { height: 48, scale: 2 });
+      const area = document.getElementById('printTicketArea');
+      area.classList.toggle('print-a4', copies > 1);
+      const oneLabel = `
+        <div style="border:1px dashed #444;padding:6px;text-align:center;background:#fff;break-inside:avoid;">
+          <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.06em;">${escapeHtml(state.storeName)}</div>
+          <div style="font-weight:700;font-size:11px;margin:2px 0;">${escapeHtml(prod.name)}</div>
+          ${showPrice ? `<div style="font-weight:800;font-size:16px;margin:2px 0 4px;">${fmt(prod.price)}${prod.byWeight ? '/kg' : ''}</div>` : ''}
+          <div>${svg}</div>
+        </div>
+      `;
+      area.innerHTML = copies === 1
+        ? oneLabel
+        : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;width:190mm;">${Array.from({ length: copies }).map(() => oneLabel).join('')}</div>`;
+      window.print();
+    });
+
+    document.getElementById('downloadBarcodeLabelBtn')?.addEventListener('click', () => {
+      const showPrice = Boolean(priceChk?.checked);
+      const svgStr = Scanner.generateBarcodeSvg(prod.sku, { height: 64, scale: 2 });
+      const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 560;
+        canvas.height = showPrice ? 300 : 250;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 15px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(state.storeName.toUpperCase(), canvas.width / 2, 38);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 22px sans-serif';
+        ctx.fillText(prod.name.slice(0, 34), canvas.width / 2, 70);
+
+        let yBar = 92;
+        if (showPrice) {
+          ctx.fillStyle = '#0E7C5B';
+          ctx.font = '800 34px monospace';
+          ctx.fillText(`${fmt(prod.price)}${prod.byWeight ? ' /kg' : ''}`, canvas.width / 2, 114);
+          yBar = 132;
+        }
+        const bw = Math.min(460, img.width * 1.45);
+        const bh = Math.min(130, (img.height / Math.max(1, img.width)) * bw);
+        ctx.drawImage(img, (canvas.width - bw) / 2, yBar, bw, bh);
+        URL.revokeObjectURL(url);
+
+        const a = document.createElement('a');
+        a.download = `etiqueta-${prod.sku}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        toast('Etiqueta PNG lista para imprimir o compartir');
+      };
+      img.src = url;
+    });
+  }
+
+  window.ComercioApp = {
+    openBarcodeScanner
+  };
 
   document.addEventListener('DOMContentLoaded', init);
 })();

@@ -111,9 +111,9 @@
                 <svg class="pos-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                 <input id="posSearch" type="text" class="input" placeholder="Buscar producto o escanear código de barras... (F2)" autocomplete="off" />
               </div>
-              <button type="button" id="scanCameraBtn" class="btn btn-secondary" title="Usar cámara del celular o simular lectura de código de barras">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
-                <span class="hide-mobile">Escanear</span>
+              <button type="button" id="scanCameraBtn" class="btn btn-ink scan-cta-btn" title="Abrir cámara para escanear códigos de barras, identificar o registrar productos">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 9v6M10 9v6M14 9v6M17 9v6"/></svg>
+                <span>Cámara</span>
               </button>
             </div>
 
@@ -192,7 +192,8 @@
             <p>Importá miles de productos desde Excel/CSV en segundos o escaneá facturas mayoristas para actualizar costos.</p>
           </div>
           <div class="section-actions">
-            <button type="button" id="openExcelImportBtn" class="btn btn-ink btn-sm">Importar Excel / CSV</button>
+            <button type="button" id="stockScanCameraBtn" class="btn btn-ink btn-sm">📷 Escanear / Cargar stock</button>
+            <button type="button" id="openExcelImportBtn" class="btn btn-secondary btn-sm">Importar Excel / CSV</button>
             <button type="button" id="exportExcelBtn" class="btn btn-secondary btn-sm">Exportar Excel</button>
             <button type="button" id="openBulkPriceBtn" class="btn btn-secondary btn-sm">Ajuste masivo %</button>
             <button type="button" id="whatsappOrderBtn" class="btn btn-secondary btn-sm">Pedido WhatsApp</button>
@@ -238,7 +239,10 @@
         <!-- Inventory Table -->
         <div class="panel-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
-            <input id="stockFilterInput" type="text" class="input" style="max-width:340px;" placeholder="Filtrar inventario por nombre, SKU, rubro o proveedor..." />
+            <div style="display:flex;gap:6px;flex:1;min-width:240px;max-width:420px;">
+              <input id="stockFilterInput" type="text" class="input" placeholder="Filtrar por nombre, código de barras, rubro o proveedor..." />
+              <button type="button" id="stockFilterScanBtn" class="btn btn-secondary btn-sm" title="Escanear código con cámara para buscar o dar de alta">📷</button>
+            </div>
             <div id="stockSummaryTags" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
           </div>
           <div class="table-wrap">
@@ -582,6 +586,93 @@
     </div>
   </div>
 
+  <!-- Camera Barcode Scanner Modal (Cobrar · Identificar · Alta/Stock) -->
+  <div id="scannerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="scannerModalTitle">
+    <div class="modal-card scanner-modal-card">
+      <div class="modal-head" style="margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <h3 id="scannerModalTitle">Escáner de Cámara</h3>
+          <span id="scannerModeBadge" class="tag tag-emerald">Cobrar</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" id="scannerMuteBtn" class="btn btn-ghost btn-sm" title="Activar o silenciar sonido de escaneo">🔊</button>
+          <button type="button" id="closeScannerModalBtn" class="btn btn-ghost btn-sm">Cerrar</button>
+        </div>
+      </div>
+
+      <!-- Mode Switcher (hidden in single-pick mode) -->
+      <div id="scannerModeTabs" class="scanner-mode-tabs" role="tablist">
+        <button type="button" class="scanner-mode-btn active" data-scan-mode="pos">🛒 Cobrar</button>
+        <button type="button" class="scanner-mode-btn" data-scan-mode="lookup">🔍 Identificar</button>
+        <button type="button" class="scanner-mode-btn" data-scan-mode="stock">📦 Stock / Alta</button>
+      </div>
+
+      <!-- Live Camera Viewport -->
+      <div id="scannerViewport" class="scanner-viewport">
+        <video id="scannerVideo" playsinline muted autoplay></video>
+        <div class="scanner-overlay" aria-hidden="true">
+          <div class="scanner-reticle">
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+            <div class="scanner-laser"></div>
+          </div>
+          <div class="scanner-hint-pill">Apuntá al código de barras (EAN-13, Code 128 o QR)</div>
+        </div>
+        <div class="scanner-cam-actions">
+          <button type="button" id="scannerTorchBtn" class="scanner-fab" style="display:none;" title="Encender / apagar linterna">🔦</button>
+          <button type="button" id="scannerSwitchCamBtn" class="scanner-fab" style="display:none;" title="Cambiar cámara trasera / frontal">🔄</button>
+          <label class="scanner-fab" title="Leer código desde una foto o galería" style="cursor:pointer;">
+            🖼️
+            <input id="scannerPhotoInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <div class="scanner-status-bar">
+        <span id="scannerStatusText" class="scanner-status-text">Iniciando cámara...</span>
+        <label class="scanner-cont-toggle" id="scannerContinuousWrap">
+          <input type="checkbox" id="scannerContinuousChk" checked />
+          <span>Continuo</span>
+        </label>
+      </div>
+
+      <!-- Manual / Hardware Fallback Bar -->
+      <form id="scannerManualForm" class="scanner-manual-row">
+        <input id="scannerManualInput" type="text" class="input mono" placeholder="O ingresá el código manual (ej. 7790895000997)" autocomplete="off" />
+        <button type="submit" class="btn btn-secondary btn-sm">Leer</button>
+      </form>
+
+      <!-- Dynamic Result / Quick Register Area -->
+      <div id="scannerResultPanel"></div>
+
+      <!-- Recent Scans in Session -->
+      <div id="scannerRecentWrap" style="display:none;margin-top:10px;">
+        <div style="font-size:0.74rem;font-weight:700;color:var(--text-muted);margin-bottom:5px;">Últimos escaneos (tocá para sumar +1)</div>
+        <div id="scannerRecentList" class="scanner-recent-list"></div>
+      </div>
+
+      <!-- Live Ticket Footer inside Scanner (POS mode) -->
+      <div id="scannerTicketBar" class="scanner-ticket-bar" style="display:none;">
+        <div>
+          <div style="font-size:0.72rem;opacity:0.85;" id="scannerTicketCount">0 ítems en ticket</div>
+          <div class="mono" style="font-size:1.15rem;font-weight:800;" id="scannerTicketTotal">$0</div>
+        </div>
+        <button type="button" id="scannerGoCheckoutBtn" class="btn btn-primary btn-sm">💳 Cobrar ahora →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Barcode & Price Label Modal -->
+  <div id="barcodeLabelModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="barcodeLabelTitle">
+    <div class="modal-card" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 id="barcodeLabelTitle">Etiqueta de Código de Barras</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="barcodeLabelModal">Cerrar</button>
+      </div>
+      <div id="barcodeLabelBody"></div>
+    </div>
+  </div>
+
   <!-- 80mm Thermal Print Ticket Container -->
   <div id="printTicketArea"></div>
 
@@ -593,6 +684,7 @@
   <script src="promo-engine.js"></script>
   <script src="ai-engine.js"></script>
   <script src="excel-engine.js"></script>
+  <script src="barcode-scanner.js"></script>
   <script src="app.js"></script>
   <script src="bot-widget.js" defer></script>
   <script src="./fisco-style-mobile.js" defer></script>
