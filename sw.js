@@ -4,7 +4,7 @@
    when internet drops.
    ========================================================================== */
 
-const CACHE_NAME = 'comercioia-fisco-ui-v5';
+const CACHE_NAME = 'comercioia-fisco-ws-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
