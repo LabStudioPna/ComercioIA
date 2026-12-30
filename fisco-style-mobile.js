@@ -116,39 +116,61 @@
     syncPlacement();
   }
 
+  let jumpBar = null;
   let jumpBtn = null;
   function syncPosJump() {
-    if (!jumpBtn) return;
+    if (!jumpBar || !jumpBtn) return;
     const posActive = document.getElementById('tabBtnPos')?.classList.contains('active');
     const isMobile = window.innerWidth <= 768;
-    jumpBtn.classList.toggle('show', Boolean(posActive && isMobile));
-    const totalEl = document.getElementById('ticketTotal') || document.querySelector('.ticket-total strong, #cartTotal');
+    jumpBar.classList.toggle('show', Boolean(posActive && isMobile));
+    const totalEl = document.getElementById('sumTotal') || document.getElementById('ticketTotal') || document.querySelector('.sum-total strong, .ticket-total strong, #cartTotal');
     const totalTxt = totalEl ? totalEl.textContent.trim() : '';
     const leftSpan = jumpBtn.querySelector('.j-left');
-    if (leftSpan) leftSpan.textContent = totalTxt ? `🧾 Ticket actual · ${totalTxt}` : '🧾 Ver Ticket / Cobrar';
+    if (leftSpan) leftSpan.textContent = totalTxt && totalTxt !== '$0' ? `🧾 Ticket · ${totalTxt}` : '🧾 Ticket / Cobrar';
   }
 
   function initPosJumpBar() {
     const ticket = document.querySelector('.pos-ticket');
-    if (!ticket || document.getElementById('labPosJump')) return;
+    if (!ticket || document.getElementById('labPosJumpWrap')) return;
+
+    jumpBar = document.createElement('div');
+    jumpBar.id = 'labPosJumpWrap';
+    jumpBar.className = 'lab-pos-jump-wrap';
+
+    const scanQuick = document.createElement('button');
+    scanQuick.type = 'button';
+    scanQuick.id = 'labMobileScanBtn';
+    scanQuick.className = 'lab-pos-scan-fab';
+    scanQuick.setAttribute('aria-label', 'Abrir cámara escáner de códigos');
+    scanQuick.innerHTML = '📷 <span>Escanear</span>';
+    scanQuick.addEventListener('click', () => {
+      if (window.ComercioApp?.openBarcodeScanner) {
+        window.ComercioApp.openBarcodeScanner({ mode: 'pos' });
+      } else {
+        document.getElementById('scanCameraBtn')?.click();
+      }
+    });
 
     jumpBtn = document.createElement('button');
     jumpBtn.type = 'button';
     jumpBtn.id = 'labPosJump';
     jumpBtn.className = 'lab-pos-jump';
-    jumpBtn.innerHTML = '<span class="j-left">🧾 Ver Ticket / Cobrar</span><span class="j-right">Ir al ticket ↓</span>';
-    document.body.appendChild(jumpBtn);
+    jumpBtn.innerHTML = '<span class="j-left">🧾 Ticket / Cobrar</span><span class="j-right">Ir ↓</span>';
+
+    jumpBar.appendChild(scanQuick);
+    jumpBar.appendChild(jumpBtn);
+    document.body.appendChild(jumpBar);
 
     let atTicket = false;
     jumpBtn.addEventListener('click', () => {
       if (!atTicket) {
         ticket.scrollIntoView({ behavior: 'smooth', block: 'start' });
         atTicket = true;
-        jumpBtn.querySelector('.j-right').textContent = '↑ Productos';
+        jumpBtn.querySelector('.j-right').textContent = '↑ Prod.';
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         atTicket = false;
-        jumpBtn.querySelector('.j-right').textContent = 'Ir al ticket ↓';
+        jumpBtn.querySelector('.j-right').textContent = 'Ir ↓';
       }
     });
 

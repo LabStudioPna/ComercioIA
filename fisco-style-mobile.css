@@ -233,26 +233,58 @@ html, body {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Mobile Floating Quick-Ticket Bar (only visible on Mostrador on <= 768px) */
-.lab-pos-jump {
+/* Mobile Floating Quick-Ticket + Camera Scan Bar (only visible on Mostrador on <= 768px) */
+.lab-pos-jump-wrap {
   display: none;
   position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 10px;
+  right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
   z-index: 65;
+  gap: 8px;
+  align-items: center;
+}
+
+.lab-pos-scan-fab {
+  flex: 0 0 auto;
   height: 48px;
-  padding: 0 16px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1.5px solid #34D399;
+  background: #0B1613;
+  color: #ECFDF5;
+  font-size: 13.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  cursor: pointer;
+}
+
+.lab-pos-jump {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
   border-radius: 14px;
   border: 1px solid rgba(16, 185, 129, 0.55);
   background: #0F766E;
   color: #FFFFFF;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
+  display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
   cursor: pointer;
+}
+
+.lab-pos-jump .j-left {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -322,7 +354,7 @@ html, body {
     gap: 6px !important;
   }
 
-  .lab-pos-jump.show {
+  .lab-pos-jump-wrap.show {
     display: flex;
   }
 }
