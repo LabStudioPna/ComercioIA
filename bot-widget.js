@@ -63,13 +63,21 @@ window.addEventListener("beforeinstallprompt", (e) => {
   }
 
   async function triggerInstall() {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      try { await deferredPrompt.userChoice; } catch (_) {}
+    const promptEvt = deferredPrompt || window.__labDeferredPrompt;
+    if (promptEvt) {
+      promptEvt.prompt();
+      try { await promptEvt.userChoice; } catch (_) {}
       deferredPrompt = null;
+      window.__labDeferredPrompt = null;
       return;
     }
     openInstallModal();
+  }
+
+  if (isStandalone) {
+    document.querySelectorAll("[data-install-pwa], #landingInstallPwaBtn, #installPwaBtn").forEach((b) => {
+      b.style.display = "none";
+    });
   }
 
   window.__triggerPwaInstall = triggerInstall;
