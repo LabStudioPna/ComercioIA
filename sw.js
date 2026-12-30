@@ -4,7 +4,7 @@
    when internet drops.
    ========================================================================== */
 
-const CACHE_NAME = 'comercioia-v1.3.1';
+const CACHE_NAME = 'comercioia-v1.3.1-pwa-hardened-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -27,7 +27,7 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) => Promise.allSettled(CORE_ASSETS.map((u) => cache.add(u).catch(() => {}))))
   );
   self.skipWaiting();
 });

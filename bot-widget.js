@@ -7,17 +7,29 @@
 
   const CFG = {"name": "ComercioIA", "accent": "#0E7C5B", "accent2": "#095740", "wa": "https://wa.me/5493425387578?text=Hola%2C%20necesito%20ayuda%20con%20ComercioIA", "welcome": "¡Hola! Soy el Agente 24/7 de ComercioIA. Preguntame sobre alta de productos, importación de Excel, OCR de facturas, modo offline, instalación como App o planes.", "chips": ["¿Cómo cargo productos o Excel?", "¿Funciona sin internet?", "¿Cómo instalo la App?", "Planes y 5 días gratis"], "fallback": "Podés probar ComercioIA gratis 5 días sin tarjeta entrando a la App, leer el paso a paso en la Guía Completa o escribirnos directo por WhatsApp (+54 9 3425 387578) o a labstudio.pna@gmail.com.", "kb": [{"k": ["producto", "excel", "csv", "stock", "cargar", "agregar", "ocr", "factura"], "a": "En la pestaña Stock & OCR podés agregar tus productos de 3 formas:\n1) Manual 1×1 con '+ Nuevo producto'.\n2) Importando tu Excel/CSV masivo (de 10 a 10.000+ SKUs).\n3) Sacándole foto a la factura del mayorista con OCR IA para sumar stock y detectar aumentos."}, {"k": ["offline", "internet", "senal", "corte", "luz"], "a": "Sí, ComercioIA es 100% offline-first: si se corta internet seguís cobrando en mostrador, aplicando promos, registrando fiados e imprimiendo tickets 80mm sin perder ninguna venta."}, {"k": ["instalar", "app", "pwa", "celular", "android", "iphone"], "a": "Tocá el botón '📲 App' arriba en este chat para instalar ComercioIA directo en tu celular, tablet o PC sin pasar por tiendas."}, {"k": ["precio", "plan", "gratis", "prueba", "pago", "mercado", "cuanto"], "a": "Tenés 5 días gratis sin tarjeta. Luego podés elegir Plan Mensual (USD 20/mes), Pack Trimestral (USD 50 cada 3 meses) o Multi-Sucursal (USD 39/mes), abonables en pesos al dólar oficial por Mercado Pago."}, {"k": ["copiloto", "consulta", "promo", "margen", "whatsapp", "catalogo"], "a": "El Copiloto IA lee tus ventas, stock, costos y fiados en tiempo real para responder consultas. Además el Guardián de Margen arma combos 2×1/3×2 sin que pierdas plata y genera flyers y catálogo para WhatsApp."}, {"k": ["privacidad", "datos", "seguro", "terminos", "mail", "contacto"], "a": "Tus ventas, precios y clientes viven localmente en tu dispositivo (arquitectura offline-first y cero-logs). Podés ver los detalles en Términos o escribirnos a labstudio.pna@gmail.com."}]};
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-  let deferredPrompt = null;
+  const isIOS = (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && !window.MSStream;
+  let deferredPrompt = window.__labDeferredPrompt || null;
 
   // 1. Service Worker (PWA)
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
     });
   }
 
-  window.addEventListener("beforeinstallprompt", (e) => {
+  
+  window.addEventListener("lab-pwa-ready", () => {
+    if (window.__labDeferredPrompt) {
+      deferredPrompt = window.__labDeferredPrompt;
+      document.querySelectorAll("[data-install-pwa], #landingInstallPwaBtn, #installPwaBtn, #appInstallPwaBtn, #campoPwaBtn").forEach((b) => {
+        if (b) b.style.display = "inline-flex";
+      });
+    }
+  });
+  if (window.__labDeferredPrompt) {
+    deferredPrompt = window.__labDeferredPrompt;
+  }
+window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
     document.querySelectorAll("[data-install-pwa], #landingInstallPwaBtn, #installPwaBtn").forEach((b) => {

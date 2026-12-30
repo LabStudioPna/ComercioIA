@@ -2,7 +2,7 @@
   "name": "ComercioIA — Punto de Venta, Stock y Promociones con IA",
   "short_name": "ComercioIA",
   "description": "Sistema POS PWA offline-first con Inteligencia Artificial para comercios minoristas de Argentina.",
-  "start_url": "./app.html",
+  "start_url": "./app.html?source=pwa",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F6F4EF",
@@ -10,22 +10,44 @@
   "lang": "es-AR",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "./og-image.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "ComercioIA — Escritorio"
     }
   ]
 }
