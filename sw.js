@@ -4,11 +4,13 @@
    when internet drops.
    ========================================================================== */
 
-const CACHE_NAME = 'comercioia-v1.3.1-pwa-hardened-v2';
+const CACHE_NAME = 'comercioia-fisco-ui-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
   './app.html',
+  './fisco-style-mobile.css',
+  './fisco-style-mobile.js',
   './guia-completa.html',
   './manifest.json',
   './icon.svg',
