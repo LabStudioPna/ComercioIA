@@ -454,3 +454,50 @@ a[href="index.html#precios"],
   font-weight: 800 !important;
   box-shadow: 0 4px 14px rgba(0, 158, 227, 0.32) !important;
 }
+
+/* In-body PWA Install Bar (auto-hidden when opened as installed PWA) */
+.lab-pwa-body-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(14, 124, 91, 0.32);
+  background: linear-gradient(135deg, rgba(14, 124, 91, 0.1), rgba(16, 185, 129, 0.04));
+  color: var(--text-primary, #111D18);
+  text-align: left;
+  cursor: pointer;
+}
+.lab-pwa-body-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.lab-pwa-body-info strong {
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.lab-pwa-body-info small {
+  font-size: 0.74rem;
+  color: var(--text-secondary, #4B5B53);
+  line-height: 1.25;
+}
+.lab-pwa-body-cta {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 9px;
+  background: #0E7C5B;
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+@media (max-width: 480px) {
+  .lab-pwa-body-bar { padding: 9px 11px; gap: 8px; }
+  .lab-pwa-body-info strong { font-size: 0.82rem; }
+  .lab-pwa-body-info small { font-size: 0.7rem; }
+}

@@ -643,6 +643,10 @@
   .hero {
     padding: 36px 0 44px;
   }
+  .hero-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
   .hero-metrics, .sandbox-items, .rubros-grid {
     grid-template-columns: 1fr;
   }
