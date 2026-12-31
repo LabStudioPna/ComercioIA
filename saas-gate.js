@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  const CFG = {"name": "ComercioIA", "icon": "./icon-192.png", "storageKey": "comercioia_session_v3", "authUrl": "https://vps-6064485-x.dattaweb.com/webhook/comercioia-auth", "estadoUrl": "https://vps-6064485-x.dattaweb.com/webhook/comercioia-estado", "checkoutUrl": "https://vps-6064485-x.dattaweb.com/webhook/comercioia-crear-pago", "plan1Label": "USD 20/mes", "plan2Key": "trimestral", "plan2Label": "Pack Trimestral 3 meses (USD 50)"};
+  const CFG = {"name": "ComercioIA", "icon": "./icon-192.png?v=2", "storageKey": "comercioia_session_v3", "authUrl": "https://vps-6064485-x.dattaweb.com/webhook/comercioia-auth", "estadoUrl": "https://vps-6064485-x.dattaweb.com/webhook/comercioia-estado", "checkoutUrl": "https://vps-6064485-x.dattaweb.com/webhook/comercioia-crear-pago", "plan1Label": "USD 20/mes", "plan2Key": "trimestral", "plan2Label": "Pack Trimestral 3 meses (USD 50)"};
   const GOOGLE_CLIENT_ID = '770326349307-rv1uf77479oc8ejrsh3hmhkieqgous2o.apps.googleusercontent.com';
 
   // Detect installed PWA mode immediately and mark <html>
