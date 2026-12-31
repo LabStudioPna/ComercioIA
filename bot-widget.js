@@ -43,7 +43,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
       m = document.createElement("div");
       m.id = "lab-pwa-modal";
       m.innerHTML = `<div class="lab-m-card">
-        <div class="lab-m-head"><strong>📲 Instalar ${CFG.name} como App</strong><button type="button" id="labMClose" aria-label="Cerrar">✕</button></div>
+        <div class="lab-m-head"><strong style="display:inline-flex;align-items:center;gap:7px;"><svg style="width:16px;height:16px;stroke:#2DD4BF;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5" fill="#2DD4BF" fill-opacity="0.16"/><path d="M12 7v6m0 0-2.5-2.5M12 13l2.5-2.5"/></svg>Instalar ${CFG.name} como App</strong><button type="button" id="labMClose" aria-label="Cerrar">✕</button></div>
         <div id="labMBody" style="font-size:13.5px;line-height:1.6;color:#CBD5E1;"></div>
       </div>`;
       document.body.appendChild(m);
@@ -111,10 +111,10 @@ window.addEventListener("beforeinstallprompt", (e) => {
     #lab-agent-box{position:fixed;right:18px;bottom:74px;width:min(370px,calc(100vw - 28px));max-height:min(540px,calc(100vh - 104px));display:none;flex-direction:column;background:#0C131F;color:#F1F5F9;border:1px solid rgba(255,255,255,.14);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden;z-index:10051;font-family:Inter,system-ui,sans-serif}
     #lab-agent-box.open{display:flex}
     .lab-a-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 15px;background:linear-gradient(135deg,${CFG.accent},${CFG.accent2});color:#fff}
-    .lab-a-head strong{font-size:14px;display:block}
-    .lab-a-head small{font-size:11px;opacity:.9}
+    .lab-a-head strong{font-size:14px;display:inline-flex;align-items:center;gap:6px}
+    .lab-a-head small{font-size:11px;opacity:.9;display:block}
     .lab-a-hbtns{display:flex;gap:6px;align-items:center}
-    .lab-a-hbtn{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:8px;padding:5px 8px;font-size:11.5px;font-weight:700;cursor:pointer}
+    .lab-a-hbtn{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:8px;padding:5px 8px;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
     .lab-a-feed{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#0B111C}
     .lab-msg{max-width:88%;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-line}
     .lab-msg.bot{align-self:flex-start;background:#162033;border:1px solid rgba(255,255,255,.08);color:#E2E8F0}
@@ -127,7 +127,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
     .lab-a-form input:focus{border-color:${CFG.accent}}
     .lab-a-form button{background:${CFG.accent};color:#fff;border:none;border-radius:10px;padding:0 14px;font-weight:700;font-size:13px;cursor:pointer}
     .lab-a-foot{display:flex;justify-content:space-between;align-items:center;padding:8px 13px;background:#090F1A;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px}
-    .lab-a-foot a{color:#94A3B8;text-decoration:none;font-weight:600}
+    .lab-a-foot a{color:#94A3B8;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:4px}
     .lab-a-foot a:hover{color:#fff}
     #lab-pwa-modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;z-index:10060;padding:16px}
     #lab-pwa-modal.open{display:grid}
@@ -142,7 +142,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
   launcher.id = "lab-agent-btn";
   launcher.type = "button";
   launcher.setAttribute("aria-expanded", "false");
-  launcher.innerHTML = `<span class="dot" aria-hidden="true"></span><span>Agente 24/7</span>`;
+  launcher.innerHTML = `<svg style="width:16px;height:16px;stroke:#4ADE80;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 3l1.8 4.8L18.6 9.6l-4.8 1.8L12 16.2l-1.8-4.8L5.4 9.6l4.8-1.8L12 3z" fill="#4ADE80" fill-opacity="0.25"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" fill="#4ADE80" fill-opacity="0.3"/></svg><span>Agente 24/7</span>`;
 
   const box = document.createElement("div");
   box.id = "lab-agent-box";
@@ -150,9 +150,9 @@ window.addEventListener("beforeinstallprompt", (e) => {
   box.setAttribute("aria-label", "Agente 24/7 " + CFG.name);
   box.innerHTML = `
     <div class="lab-a-head">
-      <div><strong>🤖 Agente 24/7 · ${CFG.name}</strong><small>● En línea · Respuesta instantánea</small></div>
+      <div><strong><svg style="width:15px;height:15px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 3l1.8 4.8L18.6 9.6l-4.8 1.8L12 16.2l-1.8-4.8L5.4 9.6l4.8-1.8L12 3z" fill="currentColor" fill-opacity="0.24"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" fill="currentColor" fill-opacity="0.28"/></svg>Agente 24/7 · ${CFG.name}</strong><small>● En línea · Respuesta instantánea</small></div>
       <div class="lab-a-hbtns">
-        ${!isStandalone ? '<button type="button" class="lab-a-hbtn" id="labAInstall" title="Instalar como App">📲 App</button>' : ''}
+        ${!isStandalone ? '<button type="button" class="lab-a-hbtn" id="labAInstall" title="Instalar como App"><svg style="width:13px;height:13px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5" fill="currentColor" fill-opacity="0.16"/><path d="M12 7v6m0 0-2.5-2.5M12 13l2.5-2.5"/></svg>App</button>' : ''}
         <button type="button" class="lab-a-hbtn" id="labAClose" aria-label="Cerrar">✕</button>
       </div>
     </div>
@@ -163,9 +163,9 @@ window.addEventListener("beforeinstallprompt", (e) => {
       <button type="submit">Enviar</button>
     </form>
     <div class="lab-a-foot">
-      <a href="${CFG.wa}" target="_blank" rel="noopener">💬 Hablar por WhatsApp</a>
-      <a href="./guia-completa.html">📚 Guía</a>
-      <a href="./terminos.html">🔒 Términos</a>
+      <a href="${CFG.wa}" target="_blank" rel="noopener"><svg style="width:13px;height:13px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="currentColor" fill-opacity="0.18"/></svg>WhatsApp</a>
+      <a href="./guia-completa.html"><svg style="width:13px;height:13px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z" fill="currentColor" fill-opacity="0.16"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" fill="currentColor" fill-opacity="0.1"/></svg>Guía</a>
+      <a href="./terminos.html"><svg style="width:13px;height:13px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" fill="currentColor" fill-opacity="0.18"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Términos</a>
     </div>
   `;
 

@@ -211,7 +211,7 @@
             <p>Importá miles de productos desde Excel/CSV en segundos o escaneá facturas mayoristas para actualizar costos.</p>
           </div>
           <div class="section-actions">
-            <button type="button" id="stockScanCameraBtn" class="btn btn-ink btn-sm">📷 Escanear / Cargar stock</button>
+            <button type="button" id="stockScanCameraBtn" class="btn btn-ink btn-sm" style="display:inline-flex;align-items:center;gap:6px;"><svg style="width:15px;height:15px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" fill="currentColor" fill-opacity="0.16"/><circle cx="12" cy="13" r="3.5"/></svg>Escanear / Cargar stock</button>
             <button type="button" id="openExcelImportBtn" class="btn btn-secondary btn-sm">Importar Excel / CSV</button>
             <button type="button" id="exportExcelBtn" class="btn btn-secondary btn-sm">Exportar Excel</button>
             <button type="button" id="openBulkPriceBtn" class="btn btn-secondary btn-sm">Ajuste masivo %</button>
@@ -260,7 +260,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
             <div style="display:flex;gap:6px;flex:1;min-width:240px;max-width:420px;">
               <input id="stockFilterInput" type="text" class="input" placeholder="Filtrar por nombre, código de barras, rubro o proveedor..." />
-              <button type="button" id="stockFilterScanBtn" class="btn btn-secondary btn-sm" title="Escanear código con cámara para buscar o dar de alta">📷</button>
+              <button type="button" id="stockFilterScanBtn" class="btn btn-secondary btn-sm" title="Escanear código con cámara para buscar o dar de alta" style="display:inline-flex;align-items:center;justify-content:center;"><svg style="width:16px;height:16px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" fill="currentColor" fill-opacity="0.16"/><circle cx="12" cy="13" r="3.5"/></svg></button>
             </div>
             <div id="stockSummaryTags" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
           </div>
@@ -614,16 +614,16 @@
           <span id="scannerModeBadge" class="tag tag-emerald">Cobrar</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
-          <button type="button" id="scannerMuteBtn" class="btn btn-ghost btn-sm" title="Activar o silenciar sonido de escaneo">🔊</button>
+          <button type="button" id="scannerMuteBtn" class="btn btn-ghost btn-sm" title="Activar o silenciar sonido de escaneo" style="display:inline-flex;align-items:center;justify-content:center;"><svg style="width:16px;height:16px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.18"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
           <button type="button" id="closeScannerModalBtn" class="btn btn-ghost btn-sm">Cerrar</button>
         </div>
       </div>
 
       <!-- Mode Switcher (hidden in single-pick mode) -->
       <div id="scannerModeTabs" class="scanner-mode-tabs" role="tablist">
-        <button type="button" class="scanner-mode-btn active" data-scan-mode="pos">🛒 Cobrar</button>
-        <button type="button" class="scanner-mode-btn" data-scan-mode="lookup">🔍 Identificar</button>
-        <button type="button" class="scanner-mode-btn" data-scan-mode="stock">📦 Stock / Alta</button>
+        <button type="button" class="scanner-mode-btn active" data-scan-mode="pos" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;"><svg style="width:14px;height:14px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 8H7" fill="currentColor" fill-opacity="0.16"/></svg>Cobrar</button>
+        <button type="button" class="scanner-mode-btn" data-scan-mode="lookup" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;"><svg style="width:14px;height:14px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="currentColor" fill-opacity="0.16"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>Identificar</button>
+        <button type="button" class="scanner-mode-btn" data-scan-mode="stock" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;"><svg style="width:14px;height:14px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" fill="currentColor" fill-opacity="0.16"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Stock / Alta</button>
       </div>
 
       <!-- Live Camera Viewport -->
@@ -638,10 +638,10 @@
           <div class="scanner-hint-pill">Apuntá al código de barras (EAN-13, Code 128 o QR)</div>
         </div>
         <div class="scanner-cam-actions">
-          <button type="button" id="scannerTorchBtn" class="scanner-fab" style="display:none;" title="Encender / apagar linterna">🔦</button>
-          <button type="button" id="scannerSwitchCamBtn" class="scanner-fab" style="display:none;" title="Cambiar cámara trasera / frontal">🔄</button>
-          <label class="scanner-fab" title="Leer código desde una foto o galería" style="cursor:pointer;">
-            🖼️
+          <button type="button" id="scannerTorchBtn" class="scanner-fab" style="display:none;align-items:center;justify-content:center;" title="Encender / apagar linterna"><svg style="width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" fill-opacity="0.22"/></svg></button>
+          <button type="button" id="scannerSwitchCamBtn" class="scanner-fab" style="display:none;align-items:center;justify-content:center;" title="Cambiar cámara trasera / frontal"><svg style="width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
+          <label class="scanner-fab" title="Leer código desde una foto o galería" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">
+            <svg style="width:17px;height:17px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.16"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
             <input id="scannerPhotoInput" type="file" accept="image/*" capture="environment" style="display:none;" />
           </label>
         </div>
@@ -676,7 +676,7 @@
           <div style="font-size:0.72rem;opacity:0.85;" id="scannerTicketCount">0 ítems en ticket</div>
           <div class="mono" style="font-size:1.15rem;font-weight:800;" id="scannerTicketTotal">$0</div>
         </div>
-        <button type="button" id="scannerGoCheckoutBtn" class="btn btn-primary btn-sm">💳 Cobrar ahora →</button>
+        <button type="button" id="scannerGoCheckoutBtn" class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:6px;"><svg style="width:15px;height:15px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" fill="currentColor" fill-opacity="0.18"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Cobrar ahora →</button>
       </div>
     </div>
   </div>

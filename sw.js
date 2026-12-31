@@ -4,7 +4,7 @@
    when internet drops.
    ========================================================================== */
 
-const CACHE_NAME = 'comercioia-fisco-light-v10';
+const CACHE_NAME = 'comercioia-fisco-light-v11';
 const CORE_ASSETS = [
   './',
   './index.html',

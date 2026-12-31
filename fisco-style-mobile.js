@@ -126,7 +126,8 @@
     const totalEl = document.getElementById('sumTotal') || document.getElementById('ticketTotal') || document.querySelector('.sum-total strong, .ticket-total strong, #cartTotal');
     const totalTxt = totalEl ? totalEl.textContent.trim() : '';
     const leftSpan = jumpBtn.querySelector('.j-left');
-    if (leftSpan) leftSpan.textContent = totalTxt && totalTxt !== '$0' ? `🧾 Ticket · ${totalTxt}` : '🧾 Ticket / Cobrar';
+    const RECEIPT_SVG = '<svg style="width:15px;height:15px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><path d="M5 3h14v18l-2.5-1.6L14 21l-2-1.6L10 21l-2.5-1.6L5 21V3z" fill="currentColor" fill-opacity="0.18"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>';
+    if (leftSpan) leftSpan.innerHTML = totalTxt && totalTxt !== '$0' ? `${RECEIPT_SVG}<span>Ticket · ${totalTxt}</span>` : `${RECEIPT_SVG}<span>Ticket / Cobrar</span>`;
   }
 
   function initPosJumpBar() {
@@ -142,7 +143,7 @@
     scanQuick.id = 'labMobileScanBtn';
     scanQuick.className = 'lab-pos-scan-fab';
     scanQuick.setAttribute('aria-label', 'Abrir cámara escáner de códigos');
-    scanQuick.innerHTML = '📷 <span>Escanear</span>';
+    scanQuick.innerHTML = '<svg style="width:16px;height:16px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="13" r="3.5"/></svg><span>Escanear</span>';
     scanQuick.addEventListener('click', () => {
       if (window.ComercioApp?.openBarcodeScanner) {
         window.ComercioApp.openBarcodeScanner({ mode: 'pos' });
@@ -155,7 +156,7 @@
     jumpBtn.type = 'button';
     jumpBtn.id = 'labPosJump';
     jumpBtn.className = 'lab-pos-jump';
-    jumpBtn.innerHTML = '<span class="j-left">🧾 Ticket / Cobrar</span><span class="j-right">Ir ↓</span>';
+    jumpBtn.innerHTML = '<span class="j-left" style="display:inline-flex;align-items:center;gap:6px;"><svg style="width:15px;height:15px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><path d="M5 3h14v18l-2.5-1.6L14 21l-2-1.6L10 21l-2.5-1.6L5 21V3z" fill="currentColor" fill-opacity="0.18"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Ticket / Cobrar</span></span><span class="j-right">Ir ↓</span>';
 
     jumpBar.appendChild(scanQuick);
     jumpBar.appendChild(jumpBtn);
