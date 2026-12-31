@@ -2549,6 +2549,37 @@
       if (ui.activeTab !== 'pos') switchTab('pos');
       openCheckoutModal();
     });
+
+    document.getElementById('scannerRetryCamBtn')?.addEventListener('click', async () => {
+      const fb = document.getElementById('scannerCamFallback');
+      const statusEl = document.getElementById('scannerStatusText');
+      if (fb) fb.style.display = 'none';
+      if (statusEl) statusEl.textContent = 'Activando cámara trasera...';
+      if (scannerSession) {
+        const played = await scannerSession.ensurePlaying?.();
+        if (played && document.getElementById('scannerVideo')?.videoWidth > 0) {
+          if (statusEl) statusEl.textContent = 'Cámara activa · apuntá al código de barras';
+          return;
+        }
+        await scannerSession.start();
+      } else {
+        await openBarcodeScanner({ mode: scannerState.mode, onPick: scannerState.onPick });
+      }
+    });
+
+    document.getElementById('scannerFallbackPhotoBtn')?.addEventListener('click', () => {
+      document.getElementById('scannerPhotoInput')?.click();
+    });
+
+    document.getElementById('scannerVideo')?.addEventListener('click', async () => {
+      if (scannerSession?.ensurePlaying) {
+        const ok = await scannerSession.ensurePlaying();
+        if (ok) {
+          const fb = document.getElementById('scannerCamFallback');
+          if (fb) fb.style.display = 'none';
+        }
+      }
+    });
   }
 
   async function openBarcodeScanner(opts) {
@@ -2561,12 +2592,14 @@
     const statusEl = document.getElementById('scannerStatusText');
     const torchBtn = document.getElementById('scannerTorchBtn');
     const switchBtn = document.getElementById('scannerSwitchCamBtn');
+    const fallbackEl = document.getElementById('scannerCamFallback');
     const videoEl = document.getElementById('scannerVideo');
 
     if (resultPanel) resultPanel.innerHTML = '';
     if (statusEl) statusEl.textContent = 'Solicitando permiso de cámara trasera...';
     if (torchBtn) torchBtn.style.display = 'none';
     if (switchBtn) switchBtn.style.display = 'none';
+    if (fallbackEl) fallbackEl.style.display = 'none';
 
     updateScannerMuteBtn();
     updateScannerModeUI();
@@ -2581,9 +2614,15 @@
     scannerSession = Scanner.createCameraSession(videoEl, {
       onStatus: (msg) => {
         if (statusEl) statusEl.textContent = msg;
+        if (fallbackEl && /Cámara activa/i.test(msg)) fallbackEl.style.display = 'none';
       },
       onError: (msg) => {
         if (statusEl) statusEl.textContent = msg;
+        if (fallbackEl) fallbackEl.style.display = 'flex';
+      },
+      onPlaybackBlocked: () => {
+        if (statusEl) statusEl.textContent = 'Tocá "Activar / Reintentar cámara" para ver la imagen en vivo.';
+        if (fallbackEl) fallbackEl.style.display = 'flex';
       },
       onTorchChange: (isOn, supported) => {
         if (!torchBtn) return;

@@ -629,7 +629,7 @@
 
       <!-- Live Camera Viewport -->
       <div id="scannerViewport" class="scanner-viewport">
-        <video id="scannerVideo" playsinline muted autoplay></video>
+        <video id="scannerVideo" playsinline webkit-playsinline muted autoplay></video>
         <div class="scanner-overlay" aria-hidden="true">
           <div class="scanner-reticle">
             <span class="corner tl"></span><span class="corner tr"></span>
@@ -637,6 +637,10 @@
             <div class="scanner-laser"></div>
           </div>
           <div class="scanner-hint-pill">Apuntá al código de barras (EAN-13, Code 128 o QR)</div>
+        </div>
+        <div id="scannerCamFallback" class="scanner-cam-fallback" style="display:none;">
+          <button type="button" id="scannerRetryCamBtn" class="btn btn-primary btn-sm">Activar / Reintentar cámara</button>
+          <button type="button" id="scannerFallbackPhotoBtn" class="btn btn-secondary btn-sm">Sacar foto al código</button>
         </div>
         <div class="scanner-cam-actions">
           <button type="button" id="scannerTorchBtn" class="scanner-fab" style="display:none;align-items:center;justify-content:center;" title="Encender / apagar linterna"><svg style="width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" fill-opacity="0.22"/></svg></button>

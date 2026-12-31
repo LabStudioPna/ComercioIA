@@ -419,6 +419,46 @@
       }
     }
 
+    async function waitForVideoReady(el, timeoutMs) {
+      if (el.readyState >= 2 && el.videoWidth > 0) return true;
+      return new Promise((resolve) => {
+        let done = false;
+        const finish = (ok) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          el.removeEventListener('loadedmetadata', onReady);
+          el.removeEventListener('loadeddata', onReady);
+          el.removeEventListener('canplay', onReady);
+          resolve(ok);
+        };
+        const onReady = () => {
+          if (el.videoWidth > 0 || el.readyState >= 2) finish(true);
+        };
+        el.addEventListener('loadedmetadata', onReady);
+        el.addEventListener('loadeddata', onReady);
+        el.addEventListener('canplay', onReady);
+        const timer = setTimeout(() => finish(el.readyState >= 2 || el.videoWidth > 0), timeoutMs || 3500);
+      });
+    }
+
+    async function ensurePlaying() {
+      if (!videoEl || !stream) return false;
+      videoEl.muted = true;
+      videoEl.defaultMuted = true;
+      videoEl.playsInline = true;
+      videoEl.setAttribute('playsinline', '');
+      videoEl.setAttribute('webkit-playsinline', '');
+      videoEl.setAttribute('muted', '');
+      videoEl.setAttribute('autoplay', '');
+      try {
+        await videoEl.play();
+        return !videoEl.paused;
+      } catch (e) {
+        return false;
+      }
+    }
+
     async function start(deviceId) {
       stopTracks();
       running = true;
@@ -426,87 +466,155 @@
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         running = false;
-        callbacks.onError?.('Tu navegador no permite acceso directo a la cámara (verificá usar HTTPS). Podés usar el botón "Leer desde foto" o escribir el código.');
+        callbacks.onError?.('Tu navegador no permite acceso directo a la cámara (verificá usar HTTPS). Podés usar "Sacar foto al código" o escribirlo manual.');
         return false;
       }
 
-      const videoConstraints = deviceId
-        ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
-        : { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } };
+      // 3-tier constraint cascade: avoids Samsung A-series Camera2 OverconstrainedError & front-cam fallback
+      const candidates = deviceId
+        ? [
+            { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            { deviceId: { exact: deviceId } }
+          ]
+        : [
+            { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            { facingMode: 'environment' },
+            true
+          ];
 
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
-      } catch (err) {
-        // Fallback to any camera
+      let lastErr = null;
+      for (const vc of candidates) {
         try {
-          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        } catch (err2) {
-          running = false;
-          const msg = err2?.name === 'NotAllowedError'
-            ? 'Permiso de cámara denegado. Habilitá la cámara en la barra del navegador o usá "Leer desde foto".'
-            : err2?.name === 'NotFoundError'
-            ? 'No se detectó cámara en este dispositivo. Podés usar lector USB, foto o ingreso manual.'
-            : 'No se pudo iniciar la cámara. Probá con "Leer desde foto" o ingreso manual.';
-          callbacks.onError?.(msg);
-          return false;
+          stream = await navigator.mediaDevices.getUserMedia({ video: vc, audio: false });
+          if (stream && stream.getVideoTracks().length > 0) break;
+        } catch (err) {
+          lastErr = err;
+          // If permission was explicitly denied, don't re-prompt endlessly
+          if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) break;
         }
       }
 
-      videoEl.srcObject = stream;
-      videoEl.setAttribute('playsinline', 'true');
+      if (!running) {
+        // User closed modal while permission dialog was open
+        stopTracks();
+        return false;
+      }
+
+      if (!stream || !stream.getVideoTracks().length) {
+        running = false;
+        const name = lastErr?.name || '';
+        const msg = (name === 'NotAllowedError' || name === 'PermissionDeniedError')
+          ? 'Permiso de cámara denegado. Habilitalo en el candado de la barra de Chrome o usá "Sacar foto al código".'
+          : name === 'NotFoundError' || name === 'DevicesNotFoundError'
+          ? 'No se detectó cámara disponible. Podés usar lector USB, foto o ingreso manual.'
+          : name === 'NotReadableError' || name === 'TrackStartError'
+          ? 'La cámara está ocupada por otra app. Cerrá otras apps que usen la cámara y tocá "Reintentar cámara".'
+          : `No se pudo abrir la cámara (${name || 'sin respuesta'}). Tocá "Reintentar" o usá "Sacar foto al código".`;
+        callbacks.onError?.(msg, { recoverable: true, code: name });
+        return false;
+      }
+
+      // Attach stream cleanly & wait for metadata BEFORE playback (crucial on Android Chrome / Samsung)
       videoEl.muted = true;
-      try { await videoEl.play(); } catch (e) { /* autoplay fallback */ }
+      videoEl.defaultMuted = true;
+      videoEl.playsInline = true;
+      videoEl.setAttribute('playsinline', '');
+      videoEl.setAttribute('webkit-playsinline', '');
+      videoEl.setAttribute('muted', '');
+      videoEl.setAttribute('autoplay', '');
+      videoEl.srcObject = stream;
+
+      await waitForVideoReady(videoEl, 3500);
+      let playing = await ensurePlaying();
+      if (!playing) {
+        // Retry once after short frame settle (post-permission dialog gesture race on Android)
+        await new Promise(r => setTimeout(r, 180));
+        playing = await ensurePlaying();
+      }
+      if (!playing) {
+        callbacks.onPlaybackBlocked?.();
+      }
 
       track = stream.getVideoTracks()[0] || null;
       if (track) {
+        track.addEventListener('ended', () => {
+          if (running) {
+            callbacks.onError?.('La cámara se detuvo. Tocá "Reintentar cámara" para volver a activarla.', { recoverable: true });
+          }
+        });
         try {
           const caps = track.getCapabilities ? track.getCapabilities() : {};
           torchSupported = Boolean(caps && caps.torch);
-          // Request continuous autofocus when supported (crucial for close-up EAN-13 on phones)
-          if (caps && Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
-            track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
-          }
         } catch (e) { torchSupported = false; }
       }
       callbacks.onTorchChange?.(torchOn, torchSupported);
       await refreshDevices();
 
-      // Prepare detection engine (native first, then ZXing)
+      // Prepare detection engine (native first, automatic ZXing fallback if unsupported or throws)
       let detector = await getNativeDetector();
       let zx = null;
+      let nativeErrors = 0;
       if (detector) {
-        engineLabel = 'Motor nativo (ultra rápido · offline)';
+        engineLabel = 'Motor nativo (rápido · offline)';
       } else {
-        callbacks.onStatus?.('Cargando motor lector compatible (iOS / Firefox)...');
+        callbacks.onStatus?.('Cargando motor lector compatible...');
         try {
           zx = await getZxingReader();
           engineLabel = 'Motor ZXing multi-formato';
         } catch (e) {
-          callbacks.onError?.('Este navegador requiere conexión la primera vez para cargar el lector de barras. Mientras tanto podés ingresar el código manual.');
+          callbacks.onError?.('Cámara abierta, pero sin conexión para cargar el lector ZXing. Usá "Sacar foto" o ingreso manual.', { recoverable: true });
           return false;
         }
       }
-      callbacks.onStatus?.(`Cámara activa · ${engineLabel}`);
+      callbacks.onStatus?.(playing ? `Cámara activa · ${engineLabel}` : 'Tocá la pantalla de la cámara para activar el video');
+
+      // Apply continuous autofocus only AFTER video is confirmed playing (avoids Samsung Camera2 stall)
+      if (playing && track) {
+        setTimeout(() => {
+          try {
+            if (!running || !track) return;
+            const caps = track.getCapabilities ? track.getCapabilities() : {};
+            if (caps && Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+              track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+            }
+          } catch (_) {}
+        }, 600);
+      }
 
       let busy = false;
       const scanLoop = async (ts) => {
         if (!running) return;
         rafId = requestAnimationFrame(scanLoop);
-        if (paused || busy || !videoEl || videoEl.readyState < 2) return;
+        if (paused || busy || !videoEl || videoEl.readyState < 2 || videoEl.videoWidth === 0) return;
         if (ts - lastTick < 110) return; // ~9 FPS keeps phones cool and snappy
         lastTick = ts;
         busy = true;
         try {
           let hit = null;
           if (detector) {
-            const found = await detector.detect(videoEl);
-            if (found && found.length && found[0].rawValue) {
-              hit = { rawValue: found[0].rawValue.trim(), format: found[0].format || 'barcode' };
+            try {
+              const found = await detector.detect(videoEl);
+              nativeErrors = 0;
+              if (found && found.length && found[0].rawValue) {
+                hit = { rawValue: found[0].rawValue.trim(), format: found[0].format || 'barcode' };
+              }
+            } catch (detErr) {
+              nativeErrors++;
+              // Some Android builds expose BarcodeDetector API without ML Kit backend -> hot-swap to ZXing
+              if (nativeErrors >= 3) {
+                detector = null;
+                nativeDetector = false;
+                callbacks.onStatus?.('Activando motor lector ZXing...');
+                try {
+                  zx = await getZxingReader();
+                  engineLabel = 'Motor ZXing multi-formato';
+                  callbacks.onStatus?.(`Cámara activa · ${engineLabel}`);
+                } catch (_) {}
+              }
             }
           } else if (zx) {
             const vw = videoEl.videoWidth || 640;
             const vh = videoEl.videoHeight || 480;
-            // Crop central 85% x 55% scanning zone for faster, sharper 1D reading
             const cw = Math.min(720, Math.round(vw * 0.88));
             const ch = Math.min(420, Math.round(vh * 0.56));
             const sx = Math.round((vw - vw * 0.88) / 2);
@@ -521,7 +629,6 @@
 
           if (hit && hit.rawValue) {
             const now = Date.now();
-            // Cooldown prevents accidental double-charging the exact same barcode within 1.6s
             if (hit.rawValue !== lastCode || now - lastCodeAt > 1600) {
               lastCode = hit.rawValue;
               lastCodeAt = now;
@@ -563,7 +670,7 @@
     function pause() { paused = true; }
     function resume() {
       paused = false;
-      lastCodeAt = 0; // Allow immediate re-scan when explicitly resumed
+      lastCodeAt = 0;
     }
     function stop() {
       running = false;
@@ -571,7 +678,7 @@
       stopTracks();
     }
 
-    return { start, stop, pause, resume, toggleTorch, switchCamera, isRunning: () => running };
+    return { start, stop, pause, resume, ensurePlaying, toggleTorch, switchCamera, isRunning: () => running };
   }
 
   /* -------------------- Pure-JS Offline Barcode SVG Generator -------------------- */
