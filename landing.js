@@ -178,6 +178,76 @@
     });
   }
 
+  /* -------------------- Theme Toggle (Modo Claro <-> Modo Oscuro) -------------------- */
+  function initThemeToggle() {
+    const THEME_KEY = 'comercioia_theme_v1';
+    const root = document.documentElement;
+    const btn = document.getElementById('landingThemeToggle');
+    const icon = document.getElementById('landingThemeIcon');
+    const label = document.getElementById('landingThemeLabel');
+
+    function apply(mode) {
+      const dark = mode === 'counter' || mode === 'dark';
+      if (dark) {
+        root.setAttribute('data-theme', 'counter');
+        if (icon) icon.textContent = '☀️';
+        if (label) label.textContent = 'Modo Claro';
+      } else {
+        root.removeAttribute('data-theme');
+        if (icon) icon.textContent = '🌙';
+        if (label) label.textContent = 'Modo Oscuro';
+      }
+      try { localStorage.setItem(THEME_KEY, dark ? 'counter' : 'light'); } catch (_) {}
+    }
+
+    let initial = 'light';
+    try { initial = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+    apply(initial);
+
+    btn?.addEventListener('click', () => {
+      const isDark = root.getAttribute('data-theme') === 'counter';
+      apply(isDark ? 'light' : 'counter');
+    });
+  }
+
+  /* -------------------- Dropdown Navigation & Mobile Drawer -------------------- */
+  function initNavDropdowns() {
+    const drops = document.querySelectorAll('[data-dropdown]');
+    function closeAll(except) {
+      drops.forEach(d => {
+        if (d !== except) {
+          d.classList.remove('open');
+          d.querySelector('.nav-drop-btn')?.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+    drops.forEach(drop => {
+      const btn = drop.querySelector('.nav-drop-btn');
+      btn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !drop.classList.contains('open');
+        closeAll(drop);
+        drop.classList.toggle('open', willOpen);
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+      drop.querySelectorAll('a').forEach(a => a.addEventListener('click', () => closeAll(null)));
+    });
+    document.addEventListener('click', () => closeAll(null));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(null); });
+
+    const ham = document.getElementById('landingHamburger');
+    const drawer = document.getElementById('landingMobileDrawer');
+    ham?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = drawer.classList.toggle('open');
+      ham.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    drawer?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      drawer.classList.remove('open');
+      ham?.setAttribute('aria-expanded', 'false');
+    }));
+  }
+
   /* -------------------- FAQ Accordion -------------------- */
   function initFaq() {
     document.querySelectorAll('.faq-q').forEach(btn => {
@@ -189,6 +259,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    initThemeToggle();
+    initNavDropdowns();
     initSandbox();
     initMarginGuardian();
     initPricingToggle();
