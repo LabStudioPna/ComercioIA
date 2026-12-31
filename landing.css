@@ -172,6 +172,62 @@
   background: var(--bg-elevated);
 }
 
+.btn-install-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(14, 124, 91, 0.48);
+  background: rgba(14, 124, 91, 0.10);
+  color: var(--accent-emerald);
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast);
+}
+
+.btn-install-nav:hover {
+  background: rgba(14, 124, 91, 0.18);
+  border-color: var(--accent-emerald);
+  transform: translateY(-1px);
+}
+
+[data-theme="counter"] .btn-install-nav {
+  background: rgba(45, 212, 191, 0.14);
+  border-color: rgba(45, 212, 191, 0.48);
+  color: #5EEAD4;
+}
+
+.btn-install-hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(14, 124, 91, 0.11);
+  border: 1.5px solid var(--accent-emerald);
+  color: var(--accent-emerald);
+  font-weight: 800;
+}
+
+.btn-install-hero:hover {
+  background: var(--accent-emerald);
+  color: #FFFFFF;
+}
+
+[data-theme="counter"] .btn-install-hero {
+  background: rgba(45, 212, 191, 0.14);
+  border-color: #2DD4BF;
+  color: #5EEAD4;
+}
+
+[data-theme="counter"] .btn-install-hero:hover {
+  background: #0E7C5B;
+  color: #FFFFFF;
+}
+
 .header-hamburger {
   display: none;
   width: 38px;

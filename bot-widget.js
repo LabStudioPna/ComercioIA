@@ -82,8 +82,13 @@ window.addEventListener("beforeinstallprompt", (e) => {
 
   window.__triggerPwaInstall = triggerInstall;
   document.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-install-pwa], #landingInstallPwaBtn, #installPwaBtn");
-    if (btn) { e.preventDefault(); triggerInstall(); }
+    const btn = e.target.closest("[data-install-pwa], #landingInstallPwaBtn, #installPwaBtn, #topInstallPwaBtn");
+    if (btn) {
+      e.preventDefault();
+      const drawer = document.getElementById("landingMobileDrawer");
+      if (drawer && drawer.classList.contains("open")) drawer.classList.remove("open");
+      triggerInstall();
+    }
   });
 
   // 2. Smart 24/7 response engine (keyword-scored domain KB + instant fallback)
