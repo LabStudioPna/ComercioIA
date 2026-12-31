@@ -79,23 +79,29 @@
     <!-- 6-Tab Navigation -->
     <nav class="app-nav" role="tablist" aria-label="Módulos de ComercioIA">
       <button type="button" class="nav-tab active" role="tab" data-tab="pos" aria-selected="true" id="tabBtnPos">
+        <svg style="width:16px;height:16px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="currentColor" fill-opacity="0.14"/><path d="M7 20h10M12 16v4M7 9h2m3 0h5"/></svg>
         <span>Mostrador</span>
       </button>
       <button type="button" class="nav-tab" role="tab" data-tab="stock" aria-selected="false" id="tabBtnStock">
+        <svg style="width:16px;height:16px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 2L3 7l9 5 9-5-9-5z" fill="currentColor" fill-opacity="0.16"/><path d="M3 7v10l9 5 9-5V7M12 12v10"/></svg>
         <span>Stock &amp; OCR</span>
         <span id="stockAlertBadge" class="nav-badge" style="display:none;">0</span>
       </button>
       <button type="button" class="nav-tab" role="tab" data-tab="promos" aria-selected="false" id="tabBtnPromos">
+        <svg style="width:16px;height:16px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" fill="currentColor" fill-opacity="0.14"/><circle cx="7" cy="7" r="1.5"/></svg>
         <span>Promociones IA</span>
         <span id="promoCountBadge" class="nav-badge">0</span>
       </button>
       <button type="button" class="nav-tab" role="tab" data-tab="caja" aria-selected="false" id="tabBtnCaja">
+        <svg style="width:16px;height:16px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2" fill="currentColor" fill-opacity="0.14"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
         <span>Caja &amp; Fiados</span>
       </button>
       <button type="button" class="nav-tab" role="tab" data-tab="copilot" aria-selected="false" id="tabBtnCopilot">
+        <svg style="width:16px;height:16px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" fill="currentColor" fill-opacity="0.18"/><path d="M19 3v3M20.5 4.5h-3"/></svg>
         <span>Copiloto IA</span>
       </button>
       <button type="button" class="nav-tab" role="tab" data-tab="catalog" aria-selected="false" id="tabBtnCatalog">
+        <svg style="width:16px;height:16px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9" fill="currentColor" fill-opacity="0.16"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8"/></svg>
         <span>Catálogo &amp; Club</span>
       </button>
     </nav>
@@ -103,9 +109,12 @@
     <!-- Main Content -->
     <main class="app-main">
       <button type="button" id="installPwaBtn" data-install-pwa class="lab-pwa-body-bar">
-        <span class="lab-pwa-body-info">
-          <strong>📲 Instalá ComercioIA como App</strong>
-          <small>Usala en pantalla completa y sin internet en celular, tablet o PC</small>
+        <span style="display:inline-flex;align-items:center;gap:11px;min-width:0;">
+          <span style="width:36px;height:36px;border-radius:10px;background:rgba(14,124,91,0.16);color:#0E7C5B;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg style="width:20px;height:20px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3" fill="currentColor" fill-opacity="0.16"/><path d="M12 7v7m0 0-3-3m3 3 3-3M9 18h6"/></svg></span>
+          <span class="lab-pwa-body-info">
+            <strong>Instalá ComercioIA como App</strong>
+            <small>Usala en pantalla completa y sin internet en celular, tablet o PC</small>
+          </span>
         </span>
         <span class="lab-pwa-body-cta">Instalar</span>
       </button>
