@@ -29,12 +29,23 @@
   if (window.__labDeferredPrompt) {
     deferredPrompt = window.__labDeferredPrompt;
   }
-window.addEventListener("beforeinstallprompt", (e) => {
+  window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    document.querySelectorAll("[data-install-pwa], #landingInstallPwaBtn, #installPwaBtn").forEach((b) => {
-      b.style.display = "inline-flex";
+    window.__labDeferredPrompt = e;
+    document.querySelectorAll("[data-install-pwa], #landingInstallPwaBtn, #installPwaBtn, #topInstallPwaBtn").forEach((b) => {
+      if (b) b.style.display = "inline-flex";
     });
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    window.__labDeferredPrompt = null;
+    document.querySelectorAll("[data-install-pwa], #landingInstallPwaBtn, #installPwaBtn, #topInstallPwaBtn").forEach((b) => {
+      if (b) b.style.display = "none";
+    });
+    const m = document.getElementById("lab-pwa-modal");
+    if (m) m.classList.remove("open");
   });
 
   function openInstallModal() {
@@ -42,22 +53,37 @@ window.addEventListener("beforeinstallprompt", (e) => {
     if (!m) {
       m = document.createElement("div");
       m.id = "lab-pwa-modal";
-      m.innerHTML = `<div class="lab-m-card">
-        <div class="lab-m-head"><strong style="display:inline-flex;align-items:center;gap:7px;"><svg style="width:16px;height:16px;stroke:#2DD4BF;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5" fill="#2DD4BF" fill-opacity="0.16"/><path d="M12 7v6m0 0-2.5-2.5M12 13l2.5-2.5"/></svg>Instalar ${CFG.name} como App</strong><button type="button" id="labMClose" aria-label="Cerrar">✕</button></div>
-        <div id="labMBody" style="font-size:13.5px;line-height:1.6;color:#CBD5E1;"></div>
+      m.innerHTML = `<div class="lab-m-card" role="dialog" aria-modal="true" aria-label="Instalar ${CFG.name} como App">
+        <div class="lab-m-head">
+          <div>
+            <span style="display:block;font-size:10.5px;font-weight:800;color:#34D399;letter-spacing:.1em;margin-bottom:3px;">APP INSTALABLE · ANDROID, IPHONE &amp; PC</span>
+            <strong style="font-size:16.5px;color:#fff;display:inline-flex;align-items:center;gap:7px;"><svg style="width:17px;height:17px;stroke:#2DD4BF;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5" fill="#2DD4BF" fill-opacity="0.16"/><path d="M12 7v6m0 0-2.5-2.5M12 13l2.5-2.5"/></svg>Instalá ${CFG.name} en tu pantalla de inicio</strong>
+          </div>
+          <button type="button" id="labMClose" aria-label="Cerrar">✕</button>
+        </div>
+        <div id="labMBody" style="font-size:13.5px;line-height:1.55;color:#CBD5E1;"></div>
       </div>`;
       document.body.appendChild(m);
       m.addEventListener("click", (e) => { if (e.target === m || e.target.id === "labMClose") m.classList.remove("open"); });
     }
     const body = document.getElementById("labMBody");
+    const stepStyle = "background:rgba(7,12,23,.75);border:1px solid rgba(148,163,184,.16);border-radius:11px;padding:10px 13px;font-size:13px;color:#DCE6F4;line-height:1.5;";
     if (isStandalone) {
       body.innerHTML = `<p style="color:#34D399;font-weight:700;">✓ Ya estás usando ${CFG.name} instalada como App.</p>`;
     } else if (isIOS) {
-      body.innerHTML = `<p>En iPhone / iPad (Safari) instalala en 10 segundos:</p>
-        <ol style="margin:8px 0 0 18px;"><li>Tocá el botón <strong>Compartir</strong> abajo en Safari.</li><li>Elegí <strong>"Agregar a inicio"</strong>.</li><li>Confirmá <strong>"Agregar"</strong> arriba a la derecha.</li></ol>`;
+      body.innerHTML = `<p style="margin:0 0 12px;color:#94A3B8;">En iPhone o iPad (Safari), instalala en 10 segundos sin usar App Store:</p>
+        <ol style="list-style:none;display:flex;flex-direction:column;gap:9px;padding:0;margin:0;">
+          <li style="${stepStyle}"><strong>1.</strong> Tocá el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba) abajo en Safari.</li>
+          <li style="${stepStyle}"><strong>2.</strong> Deslizá hacia abajo y tocá <strong>"Agregar a inicio"</strong>.</li>
+          <li style="${stepStyle}"><strong>3.</strong> Tocá <strong>"Agregar"</strong> arriba a la derecha. Queda el ícono de ${CFG.name} en tu pantalla.</li>
+        </ol>`;
     } else {
-      body.innerHTML = `<p>En Android (Chrome) o PC (Chrome / Edge) instalala en 1 toque:</p>
-        <ol style="margin:8px 0 0 18px;"><li>Tocá el menú <strong>⋮</strong> o el ícono de instalar en la barra de direcciones.</li><li>Elegí <strong>"Instalar aplicación"</strong> o <strong>"Agregar a pantalla principal"</strong>.</li></ol>`;
+      body.innerHTML = `<p style="margin:0 0 12px;color:#94A3B8;">En Android (Chrome / Samsung) o PC (Chrome / Edge), instalala en 1 toque sin ocupar espacio:</p>
+        <ol style="list-style:none;display:flex;flex-direction:column;gap:9px;padding:0;margin:0;">
+          <li style="${stepStyle}"><strong>1.</strong> Tocá el menú <strong>⋮</strong> (arriba a la derecha en Chrome) o el ícono de instalar en la barra de direcciones.</li>
+          <li style="${stepStyle}"><strong>2.</strong> Elegí <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</li>
+          <li style="${stepStyle}"><strong>3.</strong> Confirmá <strong>"Instalar"</strong> — se abre en pantalla completa y funciona 100% offline.</li>
+        </ol>`;
     }
     m.classList.add("open");
   }
@@ -71,11 +97,14 @@ window.addEventListener("beforeinstallprompt", (e) => {
       window.__labDeferredPrompt = null;
       return;
     }
+    if (typeof navigator.install === "function") {
+      try { await navigator.install(); return; } catch (_) {}
+    }
     openInstallModal();
   }
 
   if (isStandalone) {
-    document.querySelectorAll("[data-install-pwa], #landingInstallPwaBtn, #installPwaBtn").forEach((b) => {
+    document.querySelectorAll("[data-install-pwa], #landingInstallPwaBtn, #installPwaBtn, #topInstallPwaBtn").forEach((b) => {
       b.style.display = "none";
     });
   }
