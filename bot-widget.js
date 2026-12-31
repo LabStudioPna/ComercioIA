@@ -134,6 +134,10 @@ window.addEventListener("beforeinstallprompt", (e) => {
     .lab-m-card{width:min(400px,100%);background:#0F172A;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:18px;color:#F8FAFC;font-family:Inter,system-ui,sans-serif}
     .lab-m-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
     .lab-m-head button{background:none;border:none;color:#94A3B8;font-size:18px;cursor:pointer}
+    @media(max-width:768px){
+      #lab-agent-btn{right:12px;bottom:calc(74px + env(safe-area-inset-bottom));padding:9px 13px;font-size:12.5px}
+      #lab-agent-box{right:12px;left:12px;width:auto;bottom:calc(128px + env(safe-area-inset-bottom));max-height:calc(100dvh - 152px)}
+    }
   `;
   document.head.appendChild(style);
 
