@@ -124,10 +124,11 @@
     const saved = await Excel.dbLoadState();
     if (saved) state = saved;
 
-    // Restore Counter Mode theme
-    if (localStorage.getItem(THEME_KEY) === 'counter') {
+    // Restore Dark / Counter Mode theme
+    if (localStorage.getItem(THEME_KEY) === 'counter' || localStorage.getItem(THEME_KEY) === 'dark') {
       document.documentElement.setAttribute('data-theme', 'counter');
-      document.getElementById('toggleCounterMode').textContent = 'Modo Claro';
+      const tBtn = document.getElementById('toggleCounterMode');
+      if (tBtn) tBtn.textContent = '☀️ Modo Claro';
     }
 
     // URL preset param (?rubro=indumentaria)
@@ -203,17 +204,18 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    // Counter Mode Toggle
+    // Dark / Counter Mode Toggle
     document.getElementById('toggleCounterMode')?.addEventListener('click', () => {
       const isCounter = document.documentElement.getAttribute('data-theme') === 'counter';
+      const tBtn = document.getElementById('toggleCounterMode');
       if (isCounter) {
         document.documentElement.removeAttribute('data-theme');
         localStorage.setItem(THEME_KEY, 'light');
-        document.getElementById('toggleCounterMode').textContent = 'Modo Mostrador';
+        if (tBtn) tBtn.textContent = '🌙 Modo Oscuro';
       } else {
         document.documentElement.setAttribute('data-theme', 'counter');
         localStorage.setItem(THEME_KEY, 'counter');
-        document.getElementById('toggleCounterMode').textContent = 'Modo Claro';
+        if (tBtn) tBtn.textContent = '☀️ Modo Claro';
       }
     });
 

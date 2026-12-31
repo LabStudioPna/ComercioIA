@@ -33,6 +33,10 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function(){});
   }
+  try {
+    var t = localStorage.getItem('comercioia_theme_v1');
+    if (t === 'counter' || t === 'dark') document.documentElement.setAttribute('data-theme', 'counter');
+  } catch (_) {}
 })();
 </script>
   <link rel="stylesheet" href="./fisco-style-mobile.css">
@@ -62,8 +66,8 @@
       <div class="topbar-right">
         <span id="onlineStatus" class="status-dot">Offline-Ready</span>
         <a href="guia-completa.html" class="btn btn-ghost btn-sm" title="Aprendé a usar ComercioIA e importar tu Excel paso a paso">Guía completa</a>
-        <button type="button" id="toggleCounterMode" class="btn btn-secondary btn-sm" title="Activa contraste alto para hora pico o local 24hs">
-          Modo Mostrador
+        <button type="button" id="toggleCounterMode" class="btn btn-secondary btn-sm" title="Alterna entre Modo Oscuro (alto contraste) y Modo Claro">
+          🌙 Modo Oscuro
         </button>
         <button type="button" id="resetDemoBtn" class="btn btn-ghost btn-sm hide-mobile" title="Restaurar datos de ejemplo del rubro actual">
           Reiniciar demo

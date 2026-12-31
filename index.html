@@ -56,6 +56,12 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function(){});
   }
+  try {
+    var savedTheme = localStorage.getItem('comercioia_theme_v1');
+    if (savedTheme === 'counter' || savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'counter');
+    }
+  } catch (_) {}
 })();
 </script>
 </head>
@@ -70,19 +76,44 @@
 
       <nav class="header-nav" aria-label="Navegación principal">
         <a href="#demo">Probar caja</a>
-        <a href="#funciones">Funciones</a>
-        <a href="#promociones">Promociones IA</a>
-        <a href="#rubros">Rubros</a>
+        <div class="nav-dropdown" data-dropdown>
+          <button type="button" class="nav-drop-btn" aria-expanded="false" aria-haspopup="true">
+            Producto <span class="nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="nav-drop-menu" role="menu">
+            <a href="#funciones" role="menuitem"><strong>Funciones</strong><span>Caja offline, stock OCR y lector cámara</span></a>
+            <a href="#promociones" role="menuitem"><strong>Promociones IA</strong><span>Combos 3x2 y Guardián de Margen</span></a>
+            <a href="#rubros" role="menuitem"><strong>Rubros</strong><span>Almacén, kiosco, ferretería y más</span></a>
+            <a href="guia-completa.html" role="menuitem"><strong>Guía completa</strong><span>Paso a paso para arrancar hoy</span></a>
+            <a href="terminos.html" role="menuitem"><strong>Términos y privacidad</strong><span>Uso del servicio y cero-logs</span></a>
+          </div>
+        </div>
         <a href="#precios">Precios</a>
-        <a href="guia-completa.html">Guía completa</a>
-        <a href="terminos.html">Términos y privacidad</a>
       </nav>
 
       <div class="header-cta">
-        <a href="app.html" class="btn btn-primary btn-sm">Abrir app gratis</a>
+        <button type="button" id="landingThemeToggle" class="theme-toggle-btn" aria-label="Cambiar entre modo claro y modo oscuro">
+          <span id="landingThemeIcon">🌙</span>
+          <span id="landingThemeLabel">Modo Oscuro</span>
+        </button>
+        <a href="app.html" class="btn btn-primary btn-sm nav-cta-btn">Abrir app gratis</a>
+        <button type="button" id="landingHamburger" class="header-hamburger" aria-label="Abrir menú" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
   </header>
+
+  <div class="landing-mobile-drawer" id="landingMobileDrawer">
+    <a href="#demo">Probar caja interactiva</a>
+    <a href="#funciones">Funciones principales</a>
+    <a href="#promociones">Promociones IA &amp; Margen</a>
+    <a href="#rubros">Rubros compatibles</a>
+    <a href="#precios">Precios USD / ARS</a>
+    <a href="guia-completa.html">Guía completa</a>
+    <a href="terminos.html">Términos y privacidad</a>
+    <a href="app.html" class="btn btn-primary">Abrir app gratis →</a>
+  </div>
 
   <main>
     <!-- Hero -->
